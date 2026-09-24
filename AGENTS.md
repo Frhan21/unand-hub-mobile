@@ -1,5 +1,15 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Konteks Unand Hub
+
+Repo ini khusus aplikasi mobile untuk **mitra dan dosen**; dashboard admin adalah aplikasi lain. Alur produk: registrasi OTP → profil → cari dosen/chat → submission → project → logbook → penyelesaian. Kode saat ini masih template Expo; kebutuhan di `docs/` adalah target, bukan fitur yang sudah tersedia.
+
+Sebelum merencanakan atau mengubah fitur, baca [produk](docs/PRODUCT.md), [arsitektur dan status aktual](docs/ARCHITECTURE.md), bagian terkait di [spesifikasi mobile](docs/MOBILE.md), lalu [checklist implementasi](docs/TODO.md). Untuk keputusan API, kontrak yang telah disetujui di repo `unand-hub-api/specs/` adalah sumber utama; catatan vault `unand-hub-fe` dan dokumen lokal ini tidak menggantikan kontrak backend. Verifikasi ketersediaan endpoint dan field sebelum menggunakannya; fitur bertanda **menunggu API** tetap tertunda sampai kontraknya siap.
+
+- Ikuti istilah, status, dan izin dari API. Backend menentukan authorization; UI hanya menampilkan aksi sesuai role dan status. Aplikasi mobile tidak menyediakan layar admin.
+- Simpan token di secure storage perangkat dan jauhkan token/data sensitif dari log. Sediakan loading, success, empty, error, serta pencegahan submit ganda untuk alur request.
+- Saat requirement berubah, perbarui bagian terkait di `docs/MOBILE.md` dan `docs/TODO.md`. Centang checklist hanya untuk fitur yang sudah bekerja di repo ini; progres dashboard atau kesiapan backend bukan progres aplikasi mobile.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
