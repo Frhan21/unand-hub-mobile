@@ -14,12 +14,12 @@ Sumber: `unand-hub-fe/PRODUCT.md` (bagian mobile). Dokumen ini merangkum kebutuh
 2. Mitra mencari dosen menurut nama, kepakaran, fakultas, atau program studi; dapat memulai chat secara independen dari submission.
 3. Mitra mengirim submission ke satu dosen dengan maksimal tiga attachment.
 4. Dosen menerima atau menolak submission; penolakan wajib disertai alasan.
-5. Submission diterima membentuk project aktif. Mitra menulis logbook, maksimal lima attachment per entry; dosen membacanya.
+5. Submission diterima membentuk project aktif. Mitra dan dosen dapat menulis logbook miliknya, maksimal lima attachment per entry.
 6. Mitra meminta penyelesaian atau dosen menyelesaikan project langsung.
 
 ## Cakupan versi pertama
 
-Autentikasi (login, registrasi mitra, OTP, reset password mitra, refresh, logout), profil, pencarian dan detail dosen, submission, project/logbook, chat REST dengan WebSocket untuk menerima event, serta inbox notifikasi dalam aplikasi.
+Autentikasi (login, registrasi mitra, OTP, reset password mitra, refresh, logout), profil, pencarian dan detail dosen, submission, project/logbook, chat REST dengan WebSocket untuk event realtime, serta inbox notifikasi dalam aplikasi. Per 28 September 2026, API auth, pencarian dosen, submission, project/logbook, attachment domain, dan chat tersedia; endpoint profil/attachment profil serta inbox notifikasi masih menunggu backend.
 
 Di luar cakupan: push notification, SSO/login pihak ketiga, diskusi publik, komentar, berita, banner, rating, eksplorasi pengabdian, edit/hapus pesan chat, dan statistik yang tidak tersedia dari API. Reset password dosen dilakukan admin melalui dashboard.
 

@@ -4,25 +4,32 @@ Sumber rencana: `unand-hub-fe/ARCHITECTURE.md`; status aktual diperiksa terhadap
 
 ## Kondisi saat ini
 
-- Expo SDK 57, React Native, TypeScript, Expo Router (`src/app/`), dan komponen contoh bawaan template.
-- Belum ada koneksi API, penyimpanan session, alur berdasarkan role, atau layar domain Unand Hub. Dependency Axios, secure storage, dan styling Tailwind-compatible yang disebut dalam vault belum terpasang.
+- Expo SDK 57, React Native, TypeScript, Expo Router (`src/app/`) dengan NativeWind v4 (Tailwind CSS).
+- Fondasi desain sudah dipasang: token design system Stitch "Unand Academic Ethos" di `tailwind.config.js`, font Manrope + Inter (`@expo-google-fonts`), ikon Material Design Icons, dan primitives di `src/components/ui/` (`AppText`, `Button`, `Card`, `AppBar`, `OtpInput`, `Screen`/`ScreenScroll`, `SafeAreaContainer`, avatar, chip, search, dan status badge).
+- Struktur routing aktif mencakup splash/session placeholder, auth, lima tab utama, detail dosen/chat, serta layar mock submission, project, dan logbook. Semua layar masih UI statis dengan data `src/mocks/data.ts`; belum ada koneksi API, session, upload, keputusan domain, atau persistence.
+- Belum ada koneksi API, penyimpanan session, atau alur berbasis role. Dependency Axios, secure storage, dan data layer belum terpasang (fase API).
 - Dashboard Next.js yang disebut vault berada di luar repo ini. Struktur `mobile/` dan `dashboard/` pada draft vault tidak dipakai: repo ini adalah aplikasi mobile tersendiri.
 
-## Rencana dari vault
+## Rencana integrasi
 
 - Satu aplikasi untuk mitra dan dosen; navigasi mengikuti role dari `GET /auth/me`. Gunakan route Expo Router di `src/app/` dan simpan komponen, service, serta utilitas di luar direktori route.
 - Base path API `/api/v1`; login dengan `identifier` (telepon mitra atau email dosen) dan `password`. Kirim access token sebagai `Authorization: Bearer <access_token>`.
-- Simpan access/refresh token di secure storage perangkat; jangan menulis token atau data sensitif ke log. Durasi menurut catatan vault: access token 12 jam, refresh token 3 hari, refresh token sekali pakai dan dirotasi. Verifikasi kembali dengan kontrak API saat integrasi.
+- Simpan access/refresh token di secure storage perangkat; jangan menulis token atau data sensitif ke log. Access token berlaku 12 jam; refresh token berlaku tiga hari, sekali pakai, dan dirotasi.
 - Saat 401, lakukan refresh sekali dan ulangi request; bila gagal, bersihkan session dan kembali ke login. Pulihkan session menggunakan `/auth/me` saat aplikasi dibuka. Backend menetapkan izin; UI hanya menyembunyikan aksi yang tidak relevan.
-- Semua aksi chat melalui REST; WebSocket hanya menerima `message.new`, `message.read`, `typing.start`, dan `conversation.new`. Reconnect dengan jeda 1, 2, 4 detik dan seterusnya sampai maksimum 30 detik, lalu ambil pesan tertinggal via REST. Chat harus tetap berfungsi tanpa WebSocket.
-- Tanpa push notification: ambil inbox saat aplikasi dibuka, kembali ke foreground, dan setelah aksi utama. Jangan menghitung statistik dari data parsial atau menyimpan cache domain di luar kebutuhan layar.
+- Semua respons memakai envelope `{code,message,data}`. Paginasi users, projects, dan logbooks berada di `data.meta`; daftar submission hanya memiliki `data.total`. Aksi logout, delete, dan perubahan status berhasil dengan 200, bukan 204.
+- Semua aksi persisten chat melalui REST. WebSocket standar `GET /ws` memakai header `Authorization: Bearer <access_token>` dan envelope `{event,data}` untuk `message.new`, `message.read`, `typing.start`, `typing.stop`, dan `conversation.new`. Reconnect dengan jeda 1, 2, 4 detik sampai maksimum 30 detik, lalu ambil pesan tertinggal via REST. Chat harus tetap berfungsi tanpa WebSocket.
+- Inbox notifikasi dan push notification belum tersedia di API. Jangan memanggil endpoint rancangan sampai handler backend tersedia.
 - Setiap layar/request menyediakan loading, success, empty, dan error state; tombol submit nonaktif selama request berlangsung. Pesan error harus aman dan tidak membocorkan status pendaftaran atau data privat.
 
 ## Status domain
 
-| Domain | Status dan tampilan yang direncanakan |
+| Domain | Kesiapan API dan tampilan yang direncanakan |
 | --- | --- |
-| Submission | `submitted` (biru), `accepted` (hijau), `rejected` (merah), `cancelled` (merah). Tidak ada draft UI. |
-| Project | `active` (hijau), `completion_requested` (kuning), `completed` (abu/hijau gelap), `cancelled` (merah). |
+| Auth dan pencarian dosen | Tersedia. |
+| Submission | Tersedia. `submitted` (biru), `accepted` (hijau), `rejected` (merah), `cancelled` (merah). Tidak ada draft UI. |
+| Project dan logbook | Tersedia. `active` (hijau), `completion_requested` (kuning), `completed` (abu/hijau gelap), `cancelled` (merah). |
+| Chat REST dan WebSocket | Tersedia. |
+| Profil/attachment profil | Menunggu API. |
+| Inbox notifikasi | Menunggu API. |
 
-Warna adalah panduan UI; status dan transisi harus mengikuti respons API. Endpoint yang belum tersedia tidak dipanggil dan layarnya tetap ditandai **menunggu API**.
+Warna adalah panduan UI; status, transisi, authorization, dan pesan error harus mengikuti respons API.
