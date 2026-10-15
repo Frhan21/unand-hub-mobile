@@ -5,9 +5,10 @@ Sumber rencana: `unand-hub-fe/ARCHITECTURE.md`; status aktual diperiksa terhadap
 ## Kondisi saat ini
 
 - Expo SDK 57, React Native, TypeScript, Expo Router (`src/app/`) dengan NativeWind v4 (Tailwind CSS).
-- Fondasi desain sudah dipasang: token design system Stitch "Unand Academic Ethos" di `tailwind.config.js`, font Manrope + Inter (`@expo-google-fonts`), ikon Material Design Icons, dan primitives di `src/components/ui/` (`AppText`, `Button`, `Card`, `AppBar`, `OtpInput`, `Screen`/`ScreenScroll`, `SafeAreaContainer`, avatar, chip, search, dan status badge).
-- Struktur routing aktif mencakup splash/session placeholder, auth, lima tab utama, detail dosen/chat, serta layar mock submission, project, dan logbook. Semua layar masih UI statis dengan data `src/mocks/data.ts`; belum ada koneksi API, session, upload, keputusan domain, atau persistence.
-- Belum ada koneksi API, penyimpanan session, atau alur berbasis role. Dependency Axios, secure storage, dan data layer belum terpasang (fase API).
+- Fondasi desain sudah dipasang: token design system Stitch "Unand Academic Ethos" di `tailwind.config.js` dengan Primary `#018737`, Secondary `#4CAF50`, Tertiary `#FFDD00`, dan Neutral `#F5F7F6`; font Manrope + Inter (`@expo-google-fonts`), ikon Material Design Icons, dan primitives di `src/components/ui/` (`AppText`, `Button`, `Card`, `AppBar`, `OtpInput`, `Screen`/`ScreenScroll`, `SafeAreaContainer`, avatar, chip, search, dan status badge).
+- Struktur routing aktif mencakup splash/session placeholder, auth, empat tab utama (Beranda, Chat, Notifikasi, Profil), direktori/detail dosen, serta layar mock submission, project, dan logbook. Semua layar masih UI statis dengan data `src/mocks/data.ts`; belum ada koneksi API, session, upload, keputusan domain, atau persistence.
+- Shell mock membedakan tampilan Mitra dan Dosen melalui context memori yang dipilih pada login. Beranda dan Profil menampilkan aktivitas serta informasi role-specific. Ini hanya alat slicing; role final tetap wajib berasal dari `/auth/me` setelah integrasi.
+- Belum ada koneksi API atau penyimpanan session. Dependency Axios, secure storage, dan data layer belum terpasang (fase API).
 - Dashboard Next.js yang disebut vault berada di luar repo ini. Struktur `mobile/` dan `dashboard/` pada draft vault tidak dipakai: repo ini adalah aplikasi mobile tersendiri.
 
 ## Rencana integrasi

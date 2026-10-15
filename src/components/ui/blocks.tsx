@@ -13,7 +13,13 @@ export function Avatar({ uri, size = 48, label }: { uri?: string; size?: number;
       style={{ width: size, height: size }}
     >
       {uri ? (
-        <Image source={uri} contentFit="cover" style={{ width: size, height: size }} />
+        <Image
+          source={uri}
+          contentFit="cover"
+          transition={150}
+          onError={() => undefined}
+          style={{ width: size, height: size }}
+        />
       ) : (
         <AppText variant="body-bold" className="text-primary">
           {label.slice(0, 2).toUpperCase()}
@@ -44,13 +50,13 @@ export function Chip({ selected, children, className, ...props }: PressableProps
 
 export function SearchField({ placeholder = 'Cari...', value, onChangeText }: { placeholder?: string; value?: string; onChangeText?: (value: string) => void }) {
   return (
-    <View className="h-12 flex-row items-center gap-3 rounded-xl bg-surface-container-low px-4">
+    <View className="h-14 flex-row items-center gap-3 rounded-md border border-outline-variant/50 bg-surface-container-lowest px-4">
       <Icon name="magnify" size={21} />
       <TextInput
         accessibilityLabel={placeholder}
         className="flex-1 font-body text-sm text-on-surface"
         placeholder={placeholder}
-        placeholderTextColor="#6e7a6d"
+        placeholderTextColor="#718076"
         value={value}
         onChangeText={onChangeText}
       />
@@ -70,20 +76,20 @@ export function SectionHeader({ title, action }: { title: string; action?: strin
 }
 
 const statusTone = {
-  submitted: 'bg-blue-100 text-blue-700',
-  accepted: 'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
-  cancelled: 'bg-red-100 text-red-700',
-  active: 'bg-green-100 text-green-700',
-  completion_requested: 'bg-amber-100 text-amber-700',
+  submitted: 'bg-surface-container-high text-primary',
+  accepted: 'bg-secondary-container text-on-secondary-container',
+  rejected: 'bg-error-container text-error-on-container',
+  cancelled: 'bg-error-container text-error-on-container',
+  active: 'bg-secondary-container text-on-secondary-container',
+  completion_requested: 'bg-tertiary/25 text-on-surface',
   completed: 'bg-surface-container-high text-on-surface-variant',
-  pending: 'bg-amber-100 text-amber-700',
+  pending: 'bg-tertiary/25 text-on-surface',
 } as const;
 
 export function StatusBadge({ status, label }: { status: keyof typeof statusTone; label: string }) {
   return (
     <View className={cn('self-start rounded-full px-3 py-1', statusTone[status].split(' ')[0])}>
-      <AppText variant="small" className={cn('font-body-bold', statusTone[status].split(' ')[1])}>
+      <AppText variant="small" className={cn('font-medium tracking-wider text-xs uppercase', statusTone[status].split(' ')[1])}>
         {label}
       </AppText>
     </View>

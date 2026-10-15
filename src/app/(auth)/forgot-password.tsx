@@ -17,7 +17,7 @@ export default function ForgotPasswordScreen() {
       <ScreenScroll contentClassName="px-5 pb-6">
         <View className="pb-5 pt-4">
           <View className="mb-4 h-12 w-12 items-center justify-center rounded-xl bg-primary-fixed/30">
-            <Icon name="lock-reset" size={29} color="#006b2a" />
+            <Icon name="lock-reset" size={29} color="#018737" />
           </View>
           <AppText variant="headline-bold" className="max-w-[310px] text-3xl leading-tight">
             Pulihkan akses akun.
@@ -30,7 +30,7 @@ export default function ForgotPasswordScreen() {
         <View className="gap-4 rounded-2xl border border-outline-variant/40 bg-white p-4">
           <View className="gap-2">
             <AppText variant="body-bold" className="text-sm">Nomor WhatsApp</AppText>
-            <View className="h-14 flex-row items-center rounded-xl border border-outline-variant/50 bg-surface-container-lowest">
+            <View className="h-14 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest">
               <View className="h-full justify-center border-r border-outline-variant/40 px-4">
                 <AppText variant="body-bold">+62</AppText>
               </View>
@@ -40,7 +40,7 @@ export default function ForgotPasswordScreen() {
                 keyboardType="phone-pad"
                 textContentType="telephoneNumber"
                 placeholder="812 3456 7890"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 value={phone}
                 onChangeText={setPhone}
               />
@@ -48,7 +48,7 @@ export default function ForgotPasswordScreen() {
           </View>
 
           <View className="flex-row items-start gap-3 rounded-xl bg-primary-fixed/20 p-4">
-            <Icon name="information-outline" size={21} color="#006b2a" />
+            <Icon name="information-outline" size={21} color="#018737" />
             <AppText variant="label" className="flex-1 leading-5">
               Demi keamanan, respons tetap sama meskipun nomor tidak terdaftar.
             </AppText>

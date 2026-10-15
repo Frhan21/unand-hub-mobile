@@ -6,7 +6,7 @@ import { FloatingTabButton } from "@/components/ui/floating-tab-button";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const bottomOffset = Math.max(insets.bottom, 12);
+  const bottomPadding = Math.max(insets.bottom, 8);
 
   return (
     <Tabs className="flex-1 bg-background">
@@ -15,13 +15,10 @@ export default function TabLayout() {
       <TabList asChild>
         <View
           pointerEvents="box-none"
-          className="absolute bottom-0 flex-row items-center rounded-full border border-outline-variant/30 bg-surface-container-lowest/95 px-2 py-1.5 shadow-ambient"
+          className="absolute inset-x-0 bottom-0 flex-row items-start border-t border-outline-variant/30 bg-surface-container-lowest px-3 pt-2"
           style={{
-            alignSelf: "center",
-            bottom: bottomOffset,
-            elevation: 8,
-            maxWidth: 448,
-            width: "92%",
+            elevation: 10,
+            paddingBottom: bottomPadding,
             zIndex: 10,
           }}
         >
@@ -29,15 +26,7 @@ export default function TabLayout() {
             <FloatingTabButton
               icon="home-variant-outline"
               activeIcon="home-variant"
-              label="Home"
-            />
-          </TabTrigger>
-
-          <TabTrigger name="dosen" href="/(tabs)/dosen" asChild>
-            <FloatingTabButton
-              icon="school-outline"
-              activeIcon="school"
-              label="Dosen"
+              label="Beranda"
             />
           </TabTrigger>
 

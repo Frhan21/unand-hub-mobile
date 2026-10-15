@@ -1,9 +1,9 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 import { SafeAreaContainer } from '@/components/ui/safe-area-container';
 
 // Loading pemulihan session (/auth/me) — placeholder sebelum fase API.
@@ -12,8 +12,12 @@ export default function LoadingSessionScreen() {
     <SafeAreaContainer>
       <View className="flex-1 items-center justify-between bg-primary px-8 pb-10 pt-28">
         <View className="items-center">
-          <View className="h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/15">
-            <Icon name="school-outline" size={52} color="#ffffff" />
+          <View className="h-28 w-28 items-center justify-center rounded-3xl bg-white p-3">
+            <Image
+              source={require('../../assets/images/Logo ptnbh.png')}
+              contentFit="contain"
+              style={{ width: 88, height: 98 }}
+            />
           </View>
           <AppText variant="title" className="mt-7 text-on-primary">
             Unand Hub

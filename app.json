@@ -33,8 +33,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-font",
-      "@react-native-vector-icons/material-design-icons"
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@react-native-vector-icons/material-design-icons/fonts/MaterialDesignIcons.ttf"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

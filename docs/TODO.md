@@ -12,7 +12,11 @@ Diadaptasi dari `unand-hub-fe/TODO-MOBILE.md`. Checklist ini melacak **kode dala
 - [x] Sesuaikan aplikasi template dengan identitas dan desain Unand Hub dari [Stitch](https://stitch.withgoogle.com/projects/15242648493969521595).
 - [x] Pasang design system Stitch (NativeWind v4, token warna/tipografi, font Manrope/Inter, Material Design Icons) beserta primitives di `src/components/ui/`; routing `(auth)`, `(tabs)`, dan detail mock sudah berjalan.
 - [x] Slice layar auth dari Stitch (sign-in, registrasi mitra OTP 2 langkah, reset password 2 langkah) sebagai UI statis; validasi lokal saja.
-- [x] Slice Home, direktori/detail dosen, chat list/detail, notifikasi, profil mitra, submission, project, dan logbook menggunakan data mock dari Stitch; Home memiliki akses cepat, berita mock yang disiapkan untuk integrasi API, dan floating navigation yang menghormati safe area; belum terhubung API.
+- [x] Slice Home, direktori/detail dosen, chat list/detail, notifikasi, profil mitra, submission, project, dan logbook menggunakan data mock dari Stitch; belum terhubung API.
+- [x] Rapikan slicing shell utama: empat tab (Beranda, Chat, Notifikasi, Profil), shell mock Mitra/Dosen, Beranda sebagai pusat aktivitas, profil role-specific, auth memakai logo resmi, serta token warna Stitch (Primary `#018737`, Secondary `#4CAF50`, Tertiary `#FFDD00`, Neutral `#F5F7F6`).
+- [ ] Lanjutkan penyelarasan pixel-level seluruh route terhadap screen Stitch dan validasi Android; detail visual masih dapat berubah.
+- [ ] Lengkapi state mock loading, empty, error/retry, dan success pada domain utama; data mock tidak menandakan integrasi API selesai.
+- [ ] Audit seluruh route, target navigasi, safe area, keyboard, touch target, fallback image, dan konsistensi komponen; validasi perangkat Android dilakukan setelah audit kode/visual.
 - [ ] Tentukan base URL untuk development/production dan siapkan client HTTP, penanganan 401/refresh sekali, serta type dari kontrak API.
 - [ ] Siapkan komponen form, badge, modal, loading, empty, dan error sesuai kebutuhan layar; evaluasi styling Tailwind-compatible/pola shadcn yang direncanakan vault terhadap stack Expo yang sudah ada.
 

@@ -9,50 +9,26 @@ export interface AppBarProps extends ViewProps {
   onBack?: () => void;
 }
 
-export function AppBar({
-  title,
-  stepLabel,
-  onBack,
-  className,
-  ...rest
-}: AppBarProps) {
+export function AppBar({ title, stepLabel, onBack, className, ...rest }: AppBarProps) {
   return (
-    <View
-      className={cn(
-        "flex-row items-center justify-between px-5 pb-3 pt-2 mx-auto",
-        className,
-      )}
-      {...rest}
-    >
-      {onBack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Kembali"
-          hitSlop={8}
-          onPress={onBack}
-          className="-ml-1 h-12 w-12 items-center justify-center rounded-full active:bg-surface-container-low"
-        >
-          <Icon name="arrow-left" size={24} />
-        </Pressable>
-      ) : (
-        <View className="h-10 w-10" />
-      )}
-      <Text
-        numberOfLines={1}
-        className="flex-1 text-center font-headline-bold text-base tracking-tight text-on-surface"
-      >
-        {title ?? ""}
-      </Text>
-      {stepLabel ? (
-        <View className="flex-row items-center gap-1.5 rounded-full bg-primary-fixed/30 px-4 py-1">
-          <View className="h-1.5 w-1.5 rounded-full bg-primary" />
-          <Text className="text-xs font-semibold text-primary">
-            {stepLabel}
-          </Text>
+    <View className={cn("border-b border-outline-variant/70 bg-surface-container-lowest px-4", className)} {...rest}>
+      <View className="h-16 w-full flex-row items-center">
+        <View className="w-12 items-start">
+          {onBack ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Kembali" hitSlop={8} onPress={onBack} className="h-11 w-11 items-center justify-center rounded-xl active:bg-surface-container-low">
+              <Icon name="arrow-left" size={23} color="#506055" />
+            </Pressable>
+          ) : null}
         </View>
-      ) : (
-        <View className="h-6 w-6" />
-      )}
+        <Text numberOfLines={1} className="flex-1 text-center font-headline-bold text-base tracking-tight text-on-surface">{title ?? ""}</Text>
+        <View className="w-1/6 items-end">
+          {stepLabel ? (
+            <View className="rounded-full bg-primary-fixed px-2.5 py-1">
+              <Text className="font-body-bold text-[10px] text-primary">{stepLabel}</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }

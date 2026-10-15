@@ -24,7 +24,7 @@ export default function ResetPasswordScreen() {
       <ScreenScroll contentClassName="px-5 pb-6">
         <View className="pb-5 pt-4">
           <View className="mb-4 h-12 w-12 items-center justify-center rounded-xl bg-primary-fixed/30">
-            <Icon name="form-textbox-password" size={28} color="#006b2a" />
+            <Icon name="form-textbox-password" size={28} color="#018737" />
           </View>
           <AppText variant="headline-bold" className="max-w-[320px] text-3xl leading-tight">
             Buat kata sandi baru.
@@ -55,13 +55,13 @@ export default function ResetPasswordScreen() {
 
           <View className="gap-2">
             <AppText variant="body-bold" className="text-sm">Kata sandi baru</AppText>
-            <View className="h-14 flex-row items-center rounded-xl border border-outline-variant/50 bg-surface-container-lowest pl-4">
-              <Icon name="lock-outline" size={20} color="#006b2a" />
+            <View className="h-14 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest pl-4">
+              <Icon name="lock-outline" size={20} color="#018737" />
               <TextInput
                 accessibilityLabel="Kata sandi baru"
                 className="h-full flex-1 px-3 font-body text-base text-on-surface"
                 placeholder="Minimal 8 karakter"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -80,12 +80,12 @@ export default function ResetPasswordScreen() {
 
           <View className="gap-2">
             <AppText variant="body-bold" className="text-sm">Konfirmasi kata sandi</AppText>
-            <View className={mismatch ? 'h-14 rounded-xl border border-error bg-error-container/30' : 'h-14 rounded-xl border border-outline-variant/50 bg-surface-container-lowest'}>
+            <View className={mismatch ? 'h-14 rounded-md border border-error bg-error-container/30' : 'h-14 rounded-md border border-outline-variant/50 bg-surface-container-lowest'}>
               <TextInput
                 accessibilityLabel="Konfirmasi kata sandi"
                 className="h-full px-4 font-body text-base text-on-surface"
                 placeholder="Ulangi kata sandi baru"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 secureTextEntry={!showPassword}
                 value={confirmation}
                 onChangeText={setConfirmation}

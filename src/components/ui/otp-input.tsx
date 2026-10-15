@@ -22,8 +22,8 @@ export function OtpInput({ length = 6, onComplete, className }: OtpInputProps) {
     const clean = value.replace(/\D/g, '');
     if (clean.length > 1) {
       const next = [...digits];
-      clean.slice(0, length).split('').forEach((digit, offset) => {
-        next[Math.min(index + offset, length - 1)] = digit;
+      clean.slice(0, length - index).split('').forEach((digit, offset) => {
+        next[index + offset] = digit;
       });
       updateDigits(next);
       refs.current[Math.min(index + clean.length, length - 1)]?.focus();
@@ -42,7 +42,7 @@ export function OtpInput({ length = 6, onComplete, className }: OtpInputProps) {
         <View
           key={i}
           className={cn(
-            'h-14 flex-1 items-center justify-center rounded-xl border bg-surface-container-lowest',
+            'h-14 flex-1 items-center justify-center rounded-md border bg-surface-container-lowest',
             digits[i] ? 'border-primary' : 'border-outline-variant/50',
           )}
         >

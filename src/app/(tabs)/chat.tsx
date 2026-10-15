@@ -1,8 +1,8 @@
 import { Link } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
-import { Avatar, Chip, SearchField } from "@/components/ui/blocks";
+import { Avatar, SearchField } from "@/components/ui/blocks";
 import { SafeAreaContainer } from "@/components/ui/safe-area-container";
 import { ScreenScroll } from "@/components/ui/screen";
 import { conversations } from "@/mocks/data";
@@ -17,18 +17,7 @@ export default function ChatScreen() {
         <View className="mt-5">
           <SearchField placeholder="Cari percakapan" />
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="-mx-5 mt-4"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-        >
-          <Chip selected>Semua</Chip>
-          <Chip>Belum Dibaca</Chip>
-          <Chip>Dosen</Chip>
-          <Chip>Grup Project</Chip>
-        </ScrollView>
-        <View className="mt-4 overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient">
+        <View className="mt-5 overflow-hidden rounded-2xl border border-outline-variant/50 bg-surface-container-lowest shadow-ambient">
           {conversations.map((item, index) => (
             <Link
               key={item.id}

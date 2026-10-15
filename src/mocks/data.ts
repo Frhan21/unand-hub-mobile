@@ -9,6 +9,12 @@ export const images = {
   news3: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCHNmP1rPc0_qQ11vlhKmdorSiLdqyJQMF7HDvFxZR6q1eHT4c5mIAcOOsCPek3C5Advt6sXCQUQ1ImxinhinTrUat5log-XGJOs19OgHXWIxwJYdSbGXBctw_PC_5XUXC4LPKbV7w5WYA1tW5BGkOfl0ViL37Bw-fhlgLPNdhmPcGMvj3_GIRVDz6LDik2JY5_Mkp9xiE38mcmUBVk6AeBauIlpzwkwAVtLaY_r_uHXHzUeDA6eCX9jX2CPsgZYmSUUFOiqm5AqGTS',
 };
 
+export const activities = [
+  { id: '1', title: 'Pendampingan irigasi pintar bersama kelompok tani', location: 'Lembah Anai', caption: 'Dosen dan mitra memetakan titik sensor serta kebutuhan air.', image: images.news3 },
+  { id: '2', title: 'Pelatihan digital untuk pelaku UMKM lokal', location: 'Limau Manis', caption: 'Penguatan pemasaran dan pencatatan usaha berbasis digital.', image: images.news1 },
+  { id: '3', title: 'Penerapan teknologi tepat guna di nagari', location: 'Kabupaten Agam', caption: 'Kolaborasi kampus dan masyarakat untuk solusi berkelanjutan.', image: images.news2 },
+];
+
 export const news = [
   { id: '1', category: 'Riset', title: 'Simposium Riset Nasional 2024 Dibuka Hari Ini', meta: '12 Okt 2024 · 3 menit', image: images.news1 },
   { id: '2', category: 'Pendanaan', title: 'Pendanaan Hibah Riset Internal Batch II Telah Diumumkan', meta: '10 Okt 2024 · 2 menit', image: images.news2 },

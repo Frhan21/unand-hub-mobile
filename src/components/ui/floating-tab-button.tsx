@@ -55,19 +55,19 @@ export function FloatingTabButton({
       accessibilityLabel={label}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
-      className="min-h-14 flex-1 items-center justify-center rounded-full active:opacity-70"
+      className="h-16 w-1/4 items-center justify-center px-2 py-1 active:opacity-70"
       {...props}
     >
       <Animated.View
         pointerEvents="none"
-        className="absolute inset-x-1 inset-y-1 rounded-full bg-primary-fixed/40"
+        className="absolute inset-x-2 inset-y-1 rounded-lg bg-primary-fixed/40"
         style={animatedStyle}
       />
-      <View className="items-center justify-center gap-0.5">
+      <View className="w-full items-center justify-center gap-1 px-1 py-1.5" pointerEvents="none">
         <Icon
           name={isFocused ? activeIcon : icon}
-          size={22}
-          color={isFocused ? "#006b2a" : "#6e7a6d"}
+          size={21}
+          color={isFocused ? "#018737" : "#718076"}
         />
         <AppText
           variant="small"

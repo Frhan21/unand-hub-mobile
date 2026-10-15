@@ -38,7 +38,7 @@ export default function RegisterScreen() {
         <View className="pb-5 pt-4">
           <AppText
             variant="headline-bold"
-            className="text-3xl leading-tight font-bold"
+            className="text-4xl leading-tight font-bold"
           >
             Buat akun mitra.
           </AppText>
@@ -52,13 +52,13 @@ export default function RegisterScreen() {
             <AppText variant="body-bold" className="text-sm">
               Nama lengkap
             </AppText>
-            <View className="h-13 flex-row items-center rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-4">
-              <Icon name="account-outline" size={20} color="#006b2a" />
+            <View className="h-14 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest px-4">
+              <Icon name="account-outline" size={20} color="#018737" />
               <TextInput
                 accessibilityLabel="Nama lengkap"
                 className="h-full flex-1 px-3 font-body text-base text-on-surface"
                 placeholder="Nama sesuai identitas"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 autoCapitalize="words"
                 textContentType="name"
                 value={name}
@@ -71,7 +71,7 @@ export default function RegisterScreen() {
             <AppText variant="body-bold" className="text-sm">
               Nomor WhatsApp
             </AppText>
-            <View className="h-12 flex-row items-center rounded-xl border border-outline-variant/50 bg-surface-container-lowest">
+            <View className="h-12 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest">
               <View className="h-full justify-center border-r border-outline-variant/40 px-4">
                 <AppText variant="body-bold">+62</AppText>
               </View>
@@ -79,7 +79,7 @@ export default function RegisterScreen() {
                 accessibilityLabel="Nomor WhatsApp"
                 className="h-full flex-1 px-4 font-body text-base text-on-surface"
                 placeholder="812 3456 7890"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 keyboardType="phone-pad"
                 textContentType="telephoneNumber"
                 value={phone}
@@ -92,13 +92,13 @@ export default function RegisterScreen() {
             <AppText variant="body-bold" className="text-sm">
               Kata sandi
             </AppText>
-            <View className="h-13 flex-row items-center rounded-xl border border-outline-variant/50 bg-surface-container-lowest pl-4">
-              <Icon name="lock-outline" size={20} color="#006b2a" />
+            <View className="h-14 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest pl-4">
+              <Icon name="lock-outline" size={20} color="#018737" />
               <TextInput
                 accessibilityLabel="Kata sandi"
                 className="h-full flex-1 px-3 font-body text-base text-on-surface"
                 placeholder="Minimal 8 karakter"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 secureTextEntry={!showPassword}
                 textContentType="newPassword"
                 value={password}
@@ -111,7 +111,7 @@ export default function RegisterScreen() {
                     ? "Sembunyikan kata sandi"
                     : "Tampilkan kata sandi"
                 }
-                className="h-13 w-13 items-center justify-center"
+                className="h-14 w-13 items-center justify-center"
                 onPress={() => setShowPassword((value) => !value)}
               >
                 <Icon
@@ -130,15 +130,15 @@ export default function RegisterScreen() {
             <View
               className={
                 mismatch
-                  ? "h-12 rounded-xl border border-error bg-error-container/30"
-                  : "h-12 rounded-xl border border-outline-variant/50 bg-surface-container-lowest"
+                  ? "h-12 rounded-md border border-error bg-error-container/30"
+                  : "h-12 rounded-md border border-outline-variant/50 bg-surface-container-lowest"
               }
             >
               <TextInput
                 accessibilityLabel="Konfirmasi kata sandi"
                 className="h-full px-4 font-body text-base text-on-surface"
                 placeholder="Ulangi kata sandi"
-                placeholderTextColor="#6e7a6d"
+                placeholderTextColor="#718076"
                 secureTextEntry={!showPassword}
                 textContentType="newPassword"
                 value={confirmation}
@@ -154,7 +154,7 @@ export default function RegisterScreen() {
 
           <Button
             size="lg"
-            className="mt-1"
+            className="mt-1 rounded-md"
             disabled={!valid}
             onPress={() =>
               router.push({

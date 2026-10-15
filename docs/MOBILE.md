@@ -2,9 +2,19 @@
 
 Diselaraskan dengan kontrak `unand-hub-api/docs/specs/` dan implementasi backend per 28 September 2026. Semua path endpoint di bawah relatif terhadap `/api/v1`; kontrak API tetap menjadi sumber utama bila dokumen ini tertinggal. Dashboard admin tidak termasuk cakupan aplikasi ini.
 
+## Navigasi dan slicing UI — disetujui
+
+Aplikasi memakai empat tab untuk kedua role: **Beranda**, **Chat**, **Notifikasi**, dan **Profil**. Beranda menjadi pusat kerja dengan dua ringkasan aktivitas utama: submission dan project. Direktori dosen diakses dari quick action Beranda, sedangkan logbook diakses dari detail project. Profil menyediakan shortcut sekunder ke aktivitas, bukan menjadi pusat monitoring.
+
+Slicing memakai shell mock Mitra dan Dosen yang berbeda. Mitra melihat submission aktif, project berjalan, kelengkapan profil, organisasi, dan legalitas. Dosen melihat submission yang perlu ditinjau, project bimbingan, identitas akademik, dan kepakaran. Pemilihan role pada login hanya untuk preview UI; setelah integrasi API, role final wajib berasal dari `/auth/me`.
+
+Arah visual mengikuti Stitch dengan pengembangan institusional modern: hijau Unand sebagai warna utama, emas sebagai aksen terbatas, permukaan terang, empat tab yang tidak bertabrakan, dan layout Android-first. Logo `assets/images/Logo ptnbh.png` hanya tampil pada splash/session dan auth. Berita tetap data mock di bawah aktivitas Beranda karena belum termasuk API v1.
+
+Setiap domain perlu memiliki rancangan loading, empty, error/retry, dan success. Selama fase slicing, state tersebut boleh memakai data mock dan tidak menyatakan endpoint telah terintegrasi.
+
 ## Authentication — disetujui; endpoint dicatat tersedia
 
-**Aktor:** mitra login dengan telepon, dosen dengan email. Satu form login memakai `identifier` + `password`, dengan petunjuk input menurut mode telepon/email. Setelah login, `/auth/me` menentukan navigasi berdasarkan role.
+**Aktor:** mitra login dengan telepon, dosen dengan email. Satu form login memakai `identifier` + `password`, dengan switch role visual untuk mengganti label, placeholder, dan keyboard. Setelah login, `/auth/me` tetap menentukan navigasi berdasarkan role.
 
 **Layar:** login, request OTP registrasi mitra, verifikasi OTP enam digit beserta data registrasi, request OTP reset password mitra, verifikasi OTP dan password baru, serta layar loading pemulihan session. Reset password dosen melalui admin dashboard, bukan mobile.
 
