@@ -11,7 +11,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
-import { MockSessionProvider } from '@/lib/mock-session';
+import { AuthSessionProvider, useAuthSession } from '@/features/auth/session/auth-session';
 
 import '../global.css';
 
@@ -40,12 +40,39 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={DefaultTheme}>
-      <MockSessionProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(tabs)" />
-        </Stack>
-      </MockSessionProvider>
+      <AuthSessionProvider>
+        <RootNavigator />
+      </AuthSessionProvider>
     </ThemeProvider>
+  );
+}
+
+/**
+ * Root route guard resmi Expo Router. Splash (`index`) selalu tersedia;
+ * auth hanya tersedia saat unauthenticated/loading; seluruh domain route
+ * berada di guard authenticated sehingga deep link tidak pernah merender
+ * konten privat sebelum sesi final.
+ */
+function RootNavigator() {
+  const { status } = useAuthSession();
+  const authenticated = status === 'authenticated';
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!authenticated}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={authenticated}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="chat" />
+        <Stack.Screen name="dosen" />
+        <Stack.Screen name="logbook" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="project" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="submission" />
+      </Stack.Protected>
+    </Stack>
   );
 }

@@ -1,36 +1,42 @@
 # Arsitektur dan integrasi mobile
 
-Sumber rencana: `unand-hub-fe/ARCHITECTURE.md`; status aktual diperiksa terhadap repo ini. Bagian **Rencana** belum otomatis berarti sudah diterapkan.
+Status aktual diperiksa terhadap repo, Approved backend specs, dan register `frontend-mobile/DTO-BLOCKERS.md`. Bagian **Rencana** belum otomatis berarti sudah diterapkan.
 
 ## Kondisi saat ini
 
-- Expo SDK 57, React Native, TypeScript, Expo Router (`src/app/`) dengan NativeWind v4 (Tailwind CSS).
-- Fondasi desain sudah dipasang: token design system Stitch "Unand Academic Ethos" di `tailwind.config.js` dengan Primary `#018737`, Secondary `#4CAF50`, Tertiary `#FFDD00`, dan Neutral `#F5F7F6`; font Manrope + Inter (`@expo-google-fonts`), ikon Material Design Icons, dan primitives di `src/components/ui/` (`AppText`, `Button`, `Card`, `AppBar`, `OtpInput`, `Screen`/`ScreenScroll`, `SafeAreaContainer`, avatar, chip, search, dan status badge).
-- Struktur routing aktif mencakup splash/session placeholder, auth, empat tab utama (Beranda, Chat, Notifikasi, Profil), direktori/detail dosen, serta layar mock submission, project, dan logbook. Semua layar masih UI statis dengan data `src/mocks/data.ts`; belum ada koneksi API, session, upload, keputusan domain, atau persistence.
-- Shell mock membedakan tampilan Mitra dan Dosen melalui context memori yang dipilih pada login. Beranda dan Profil menampilkan aktivitas serta informasi role-specific. Ini hanya alat slicing; role final tetap wajib berasal dari `/auth/me` setelah integrasi.
-- Belum ada koneksi API atau penyimpanan session. Dependency Axios, secure storage, dan data layer belum terpasang (fase API).
-- Dashboard Next.js yang disebut vault berada di luar repo ini. Struktur `mobile/` dan `dashboard/` pada draft vault tidak dipakai: repo ini adalah aplikasi mobile tersendiri.
+- Expo SDK 57, React Native, TypeScript, Expo Router (`src/app/`), dan NativeWind v4.
+- Fondasi desain Deep Heritage, font Manrope/Inter, ikon, dan primitives UI sudah tersedia.
+- Routing mencakup auth, empat tab, direktori/detail dosen, submission, project, logbook, chat, notifikasi, dan profil. Root `Stack.Protected` menutup seluruh route domain untuk sesi unauthenticated; group auth/tabs tetap memiliki `SessionGate` untuk mencegah flash route saat restore.
+- Model pure post-login berada di `src/features/post-login/model/` (session route, role/status actions, home, profile, directory, logbook form, notifications, chat) dan diuji dengan Jest.
+- Permukaan reusable post-login berada di `src/features/post-login/components/` (`WorkHeader`, `WorkStates`, `PriorityCard`, `MockTag`, `SessionGate`).
+- Banyak domain masih UI fixture dan diberi label non-live; jangan menyamakan slicing dengan integrasi API. Submission tidak menampilkan timestamp/enum API yang masih blocked, dan Chat tidak menawarkan capability live.
+- Dashboard admin berada di luar repo mobile.
 
 ## Rencana integrasi
 
-- Satu aplikasi untuk mitra dan dosen; navigasi mengikuti role dari `GET /auth/me`. Gunakan route Expo Router di `src/app/` dan simpan komponen, service, serta utilitas di luar direktori route.
-- Base path API `/api/v1`; login dengan `identifier` (telepon mitra atau email dosen) dan `password`. Kirim access token sebagai `Authorization: Bearer <access_token>`.
-- Simpan access/refresh token di secure storage perangkat; jangan menulis token atau data sensitif ke log. Access token berlaku 12 jam; refresh token berlaku tiga hari, sekali pakai, dan dirotasi.
-- Saat 401, lakukan refresh sekali dan ulangi request; bila gagal, bersihkan session dan kembali ke login. Pulihkan session menggunakan `/auth/me` saat aplikasi dibuka. Backend menetapkan izin; UI hanya menyembunyikan aksi yang tidak relevan.
-- Semua respons memakai envelope `{code,message,data}`. Paginasi users, projects, dan logbooks berada di `data.meta`; daftar submission hanya memiliki `data.total`. Aksi logout, delete, dan perubahan status berhasil dengan 200, bukan 204.
-- Semua aksi persisten chat melalui REST. WebSocket standar `GET /ws` memakai header `Authorization: Bearer <access_token>` dan envelope `{event,data}` untuk `message.new`, `message.read`, `typing.start`, `typing.stop`, dan `conversation.new`. Reconnect dengan jeda 1, 2, 4 detik sampai maksimum 30 detik, lalu ambil pesan tertinggal via REST. Chat harus tetap berfungsi tanpa WebSocket.
-- Inbox notifikasi dan push notification belum tersedia di API. Jangan memanggil endpoint rancangan sampai handler backend tersedia.
-- Setiap layar/request menyediakan loading, success, empty, dan error state; tombol submit nonaktif selama request berlangsung. Pesan error harus aman dan tidak membocorkan status pendaftaran atau data privat.
+- Satu aplikasi untuk mitra dan dosen; role final berasal dari `GET /auth/me`.
+- Base path API `/api/v1`; base URL development/production masih harus ditetapkan pada ticket auth.
+- Simpan access/refresh token di secure storage. Access token 12 jam; refresh token tiga hari, sekali pakai, dan dirotasi.
+- Saat 401, refresh single-flight satu kali lalu replay satu kali; gagal refresh membersihkan session.
+- Semua respons memakai `{code,message,data}`. Mobile tidak boleh branch pada `message` karena belum ada stable application error code.
+- Paginasi users, academic, projects, logbooks, dan notifications memakai `data.meta`. Submission list saat ini hanya `data.submissions` dan `data.total`, tetapi baseline list/detail masih blocked.
+- Attachment mobile hanya memakai metadata publik (`url`, `original_name`, MIME, size, timestamps, dan document type bila relevan); raw `file_path` dilarang.
+- Submission timestamps tidak dipercaya sampai mapper backend diperbaiki dan runtime diverifikasi.
+- Chat tetap mock sampai backend spec Approved.
+- Setiap request memiliki loading/success/empty/error dan duplicate-submit guard.
 
 ## Status domain
 
-| Domain | Kesiapan API dan tampilan yang direncanakan |
+| Domain | Readiness |
 | --- | --- |
-| Auth dan pencarian dosen | Tersedia. |
-| Submission | Tersedia. `submitted` (biru), `accepted` (hijau), `rejected` (merah), `cancelled` (merah). Tidak ada draft UI. |
-| Project dan logbook | Tersedia. `active` (hijau), `completion_requested` (kuning), `completed` (abu/hijau gelap), `cancelled` (merah). |
-| Chat REST dan WebSocket | Tersedia. |
-| Profil/attachment profil | Menunggu API. |
-| Inbox notifikasi | Menunggu API. |
+| Auth/session | `in-progress`: base URL, secure token store, refresh/replay, `/auth/me`, login, dan logout tersedia; OTP/register/reset serta smoke Android belum selesai. |
+| Pencarian dosen/master akademik | `ready-for-mobile`: runtime verification pending; gunakan UUID `faculty_id`/`study_program_id`. |
+| Profil dasar | `ready-for-mobile`: completeness canonical; runtime verification pending. |
+| Attachment profil | `ready-for-mobile`: photo/sk/siup dan metadata aman; runtime verification pending. |
+| Submission list/detail | `blocked`: timestamp, status creation, dan list/detail scope belum final. |
+| Submission actions/attachment | `ready-for-mobile`: runtime verification pending. |
+| Project/logbook | `ready-for-mobile`: runtime verification pending; logbook image-only. |
+| Notifikasi | `ready-for-mobile`: runtime verification pending; target fallback sudah ditetapkan. |
+| Chat REST/WebSocket | `not-ready`: backend spec masih Draft. |
 
-Warna adalah panduan UI; status, transisi, authorization, dan pesan error harus mengikuti respons API.
+`ready-for-mobile` berarti kontrak siap diverifikasi, bukan fitur sudah terintegrasi. Status berubah menjadi `verified` hanya setelah runtime contract smoke check frontend dicatat di vault.

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,14 @@ export interface OtpInputProps {
   className?: string;
 }
 
+/**
+ * Enam digit kode verifikasi. Logic dipertahankan persis (paste multi-digit,
+ * backspace lintas kotak, autocomplete sms-otp); tampilan mengikuti bahasa
+ * "Warisan Andalas": kotak 56px, digit terisi diberi tint hijau.
+ *
+ * Setiap kotak (Pressable) adalah target sentuh yang memfokuskan input-nya
+ * sendiri — tap pada kotak yang terlihat selalu fokus ke kotak itu.
+ */
 export function OtpInput({ length = 6, onComplete, className }: OtpInputProps) {
   const [digits, setDigits] = useState<string[]>(Array(length).fill(''));
   const refs = useRef<(TextInput | null)[]>([]);
@@ -39,35 +47,40 @@ export function OtpInput({ length = 6, onComplete, className }: OtpInputProps) {
   return (
     <View className={cn('flex-row items-center justify-between gap-2', className)}>
       {Array.from({ length }).map((_, i) => (
-        <View
+        <Pressable
           key={i}
+          onPress={() => refs.current[i]?.focus()}
           className={cn(
-            'h-14 flex-1 items-center justify-center rounded-md border bg-surface-container-lowest',
-            digits[i] ? 'border-primary' : 'border-outline-variant/50',
+            'h-14 flex-1 items-center justify-center rounded-lg border',
+            digits[i]
+              ? 'border-primary bg-primary-fixed/30'
+              : 'border-outline-variant/60 bg-surface-container-lowest',
           )}
         >
-          <TextInput
-            ref={(ref) => {
-              refs.current[i] = ref;
-            }}
-            accessibilityLabel={`Digit kode ${i + 1}`}
-            className="h-full w-full text-center font-headline-bold text-xl text-on-surface"
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete={i === 0 ? 'sms-otp' : 'off'}
-            maxLength={i === 0 ? length : 1}
-            value={digits[i]}
-            onChangeText={(value) => setDigit(i, value)}
-            onKeyPress={(event) => {
-              if (event.nativeEvent.key === 'Backspace' && !digits[i] && i > 0) {
-                const next = [...digits];
-                next[i - 1] = '';
-                updateDigits(next);
-                refs.current[i - 1]?.focus();
-              }
-            }}
-          />
-        </View>
+          <View pointerEvents="none" className="h-full w-full items-center justify-center">
+            <TextInput
+              ref={(ref) => {
+                refs.current[i] = ref;
+              }}
+              accessibilityLabel={`Digit kode ${i + 1}`}
+              className="h-full w-full text-center font-headline-bold text-xl text-on-surface"
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete={i === 0 ? 'sms-otp' : 'off'}
+              maxLength={i === 0 ? length : 1}
+              value={digits[i]}
+              onChangeText={(value) => setDigit(i, value)}
+              onKeyPress={(event) => {
+                if (event.nativeEvent.key === 'Backspace' && !digits[i] && i > 0) {
+                  const next = [...digits];
+                  next[i - 1] = '';
+                  updateDigits(next);
+                  refs.current[i - 1]?.focus();
+                }
+              }}
+            />
+          </View>
+        </Pressable>
       ))}
     </View>
   );

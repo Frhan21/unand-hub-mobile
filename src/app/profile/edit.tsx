@@ -1,84 +1,152 @@
-import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import { TextInput, View } from "react-native";
+import { router } from 'expo-router';
+import { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { AppBar } from "@/components/ui/app-bar";
-import { AppText } from "@/components/ui/app-text";
-import { Button } from "@/components/ui/button";
-import { SafeAreaContainer } from "@/components/ui/safe-area-container";
-import { ScreenScroll } from "@/components/ui/screen";
-import { useMockRole } from "@/lib/mock-session";
+import { AppBar } from '@/components/ui/app-bar';
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
+import { SafeAreaContainer } from '@/components/ui/safe-area-container';
+import { ScreenScroll } from '@/components/ui/screen';
+import { AuthField } from '@/features/auth/components/auth-field';
+import { useAuthSession } from '@/features/auth/session/auth-session';
+import { profileFieldSpecs, type ProfileField } from '@/features/post-login/model/profile';
 
-const profiles = {
-  mitra: [
-    ["Nama lengkap", "Budi Santoso"],
-    ["Nomor WhatsApp", "+62 812 3456 7890"],
-    ["Email", "budi@lembahanai.id"],
-    ["Institusi", "Kelompok Tani Lembah Anai"],
-    ["Jabatan", "Ketua"],
-    ["Posisi", "Koordinator Kemitraan"],
-    ["Asal daerah", "Tanah Datar, Sumatera Barat"],
-    ["Jenis kelamin", "Laki-laki"],
-    ["Tanggal lahir", "12 Mei 1988"],
-  ],
-  dosen: [
-    ["Nama dan gelar", "Dr. Budi Santoso, M.Kom."],
-    ["NIP", "198205152008121002"],
-    ["Fakultas", "Fakultas Teknologi Informasi"],
-    ["Program studi", "Sistem Informasi"],
-    ["Kepakaran", "Sistem Informasi, Tata Kelola TI, Transformasi Digital"],
-  ],
-} as const;
+type ProfileValues = Record<ProfileField, string>;
 
+/**
+ * Form edit dari data sesi. `phone_number` read-only (identitas masuk OTP)
+ * dan informasi akademik Dosen read-only sesuai kontrak. Penyimpanan masih
+ * simulated sampai API profil terverifikasi — banner menyatakannya jujur;
+ * jalur loading/error/success sudah dipersiapkan untuk integrasi.
+ */
 export default function EditProfileScreen() {
-  const role = useMockRole();
-  const initial = useMemo(() => Object.fromEntries(profiles[role]), [role]);
-  const [values, setValues] = useState<Record<string, string>>(initial);
+  const { role, user } = useAuthSession();
+  const specs = useMemo(() => profileFieldSpecs(role), [role]);
+
+  const initial = useMemo<ProfileValues>(
+    () => ({
+      name: user?.name ?? '',
+      phone_number: user?.phone_number ?? '',
+      email: user?.email ?? '',
+      agency_name: '',
+      position: '',
+      address: '',
+      faculty: '',
+      study_program: '',
+      expertise: '',
+    }),
+    [user],
+  );
+
+  const [values, setValues] = useState<ProfileValues>(initial);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const settled = useRef(false);
+
+  const setField = (field: ProfileField, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setDirty(true);
+    setSaved(false);
+  };
+
+  const canSave = dirty && !saving && values.name.trim().length > 0;
+
+  const save = async () => {
+    if (settled.current || !canSave) return;
+    settled.current = true;
+    setSaving(true);
+    setError(null);
+    try {
+      // Simulasi penyimpanan — endpoint profil belum tersedia; saat aktif,
+      // panggilan API menggantikan delay ini tanpa mengubah state di sini.
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      setSaved(true);
+      setDirty(false);
+    } catch {
+      setError('Penyimpanan gagal. Periksa koneksi lalu coba lagi.');
+    } finally {
+      setSaving(false);
+      settled.current = false;
+    }
+  };
 
   return (
     <SafeAreaContainer>
       <View className="flex-1 bg-background">
         <AppBar title="Perbarui Profil" onBack={() => router.back()} />
-        <ScreenScroll contentClassName="px-5 pb-8 pt-4" keyboardDismissMode="on-drag">
-          <AppText variant="headline-bold" className="text-2xl">Informasi {role === "mitra" ? "mitra" : "akademik"}</AppText>
+        <ScreenScroll contentClassName="px-5 pb-10 pt-5" keyboardDismissMode="on-drag">
+          <AppText variant="headline-bold" className="text-2xl">
+            {role === 'mitra' ? 'Informasi lembaga' : 'Informasi dosen'}
+          </AppText>
           <AppText className="mt-2 leading-6 text-on-surface-variant">
-            Form ini masih mock. Endpoint profil dan upload foto belum tersedia.
+            {role === 'mitra'
+              ? 'Perbarui data pribadi dan lembaga agar pengajuan Anda lebih meyakinkan.'
+              : 'Kepakaran dapat diperbarui; informasi akademik ditetapkan LPPM.'}
           </AppText>
 
           {saved ? (
-            <View className="mt-5 rounded-2xl bg-primary-fixed/20 p-4">
-              <AppText variant="body-bold" className="text-primary">Perubahan mock berhasil disimpan.</AppText>
+            <View accessibilityLiveRegion="polite" className="mt-5 rounded-2xl bg-secondary-container p-4">
+              <AppText variant="body-bold" className="text-primary">
+                Perubahan tersimpan di contoh ini — belum terkirim ke server.
+              </AppText>
             </View>
           ) : null}
 
-          <View className="mt-6 gap-4">
-            {profiles[role].map(([label]) => (
-              <View key={label} className="gap-2">
-                <AppText variant="body-bold" className="text-sm">{label}</AppText>
-                <TextInput
-                  accessibilityLabel={label}
-                  value={values[label]}
-                  multiline={label === "Kepakaran"}
-                  scrollEnabled={label !== "Kepakaran"}
-                  textAlignVertical={label === "Kepakaran" ? "top" : "center"}
-                  className={label === "Kepakaran" ? "min-h-28 rounded-md border border-outline-variant/50 bg-white px-4 py-4 font-body text-base leading-6 text-on-surface" : "h-14 rounded-md border border-outline-variant/50 bg-white px-4 font-body text-base text-on-surface"}
-                  onChangeText={(value) => { setSaved(false); setValues((current) => ({ ...current, [label]: value })); }}
-                />
-              </View>
+          {error ? (
+            <View accessibilityLiveRegion="polite" className="mt-5 rounded-2xl bg-error-container p-4">
+              <AppText variant="body-bold" className="text-error-on-container">
+                {error}
+              </AppText>
+            </View>
+          ) : null}
+
+          <View className="mt-6 gap-5">
+            {specs.map((spec) => (
+              <AuthField
+                key={spec.field}
+                label={spec.label}
+                icon={spec.editable ? 'pencil-outline' : 'lock-outline'}
+                value={values[spec.field]}
+                onChangeText={(value) => setField(spec.field, value)}
+                editable={spec.editable}
+                hint={spec.reason}
+                error={spec.field === 'name' && dirty && !values.name.trim() ? 'Nama tidak boleh kosong' : null}
+                multiline={spec.field === 'expertise' || spec.field === 'address'}
+                scrollEnabled={false}
+                inputClassName={spec.field === 'expertise' ? 'min-h-24' : undefined}
+                autoCapitalize="none"
+              />
             ))}
           </View>
 
-          {role === "mitra" ? (
-            <View className="mt-5 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-4">
+          {role === 'mitra' ? (
+            <View className="mt-6 rounded-2xl border border-outline-variant/30 bg-surface-container-low p-4">
               <AppText variant="body-bold">Foto dan dokumen legalitas</AppText>
-              <AppText variant="small" className="mt-1 leading-5">Upload foto, SK, dan SIUP tetap dinonaktifkan sampai kontrak API tersedia.</AppText>
+              <AppText variant="small" className="mt-1 leading-5">
+                Unggah foto profil, SK, dan SIUP tetap nonaktif sampai kontrak berkas aktif. Saat aktif, hanya
+                metadata publik berkas yang ditampilkan di aplikasi — lokasi berkas asli tidak pernah ditampilkan
+                atau dicatat di log.
+              </AppText>
             </View>
           ) : null}
 
-          <Button className="mt-7" disabled={Object.values(values).some((value) => !value.trim())} onPress={() => setSaved(true)}>
-            Simpan perubahan
+          <Button className="mt-7" disabled={!canSave} onPress={save} accessibilityLabel="Simpan perubahan">
+            {saving ? (
+              <View className="flex-row items-center gap-2">
+                <ActivityIndicator size="small" color="#ffffff" />
+                <AppText variant="body-bold" className="text-on-primary">
+                  Menyimpan…
+                </AppText>
+              </View>
+            ) : (
+              'Simpan perubahan'
+            )}
           </Button>
+          <AppText variant="small" className="mt-3 text-center">
+            Perubahan masih contoh alur — penyimpanan ke server menyusul saat integrasi profil aktif.
+          </AppText>
         </ScreenScroll>
       </View>
     </SafeAreaContainer>

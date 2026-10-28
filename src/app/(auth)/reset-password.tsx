@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { AppBar } from '@/components/ui/app-bar';
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 import { OtpInput } from '@/components/ui/otp-input';
 import { ScreenScroll } from '@/components/ui/screen';
+import { AuthAppBar } from '@/features/auth/components/auth-app-bar';
+import { AuthButton } from '@/features/auth/components/auth-button';
+import { AuthField, PasswordToggle } from '@/features/auth/components/auth-field';
+import { Reveal } from '@/features/auth/components/reveal';
 
 export default function ResetPasswordScreen() {
   const [code, setCode] = useState('');
@@ -20,88 +21,86 @@ export default function ResetPasswordScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <AppBar title="Lupa Kata Sandi" stepLabel="2 dari 2" onBack={() => router.back()} className="pt-4" />
-      <ScreenScroll contentClassName="px-5 pb-6">
-        <View className="pb-5 pt-4">
-          <View className="mb-4 h-12 w-12 items-center justify-center rounded-xl bg-primary-fixed/30">
-            <Icon name="form-textbox-password" size={28} color="#018737" />
-          </View>
-          <AppText variant="headline-bold" className="max-w-[320px] text-3xl leading-tight">
-            Buat kata sandi baru.
-          </AppText>
-          <AppText className="mt-3 max-w-[340px] leading-6 text-on-surface-variant">
-            Verifikasi kode WhatsApp, lalu gunakan kata sandi yang mudah kamu ingat.
-          </AppText>
+      <AuthAppBar title="Lupa Kata Sandi" stepLabel="2 dari 2" onBack={() => router.back()} />
+      <ScreenScroll contentClassName="px-6 pb-8" keyboardDismissMode="on-drag">
+        <View className="pb-7 pt-6">
+          <Reveal from="scale" duration={480}>
+            <AppText className="max-w-[320px] font-headline-bold text-[28px] leading-8">
+              Buat kata sandi baru.
+            </AppText>
+          </Reveal>
+          <Reveal delay={90}>
+            <AppText className="mt-2.5 max-w-[320px] font-body text-[15px] leading-6 text-on-surface-variant">
+              Verifikasi kode WhatsApp, lalu gunakan kata sandi yang mudah kamu ingat.
+            </AppText>
+          </Reveal>
         </View>
 
-        <View className="gap-4 rounded-2xl border border-outline-variant/40 bg-white p-4">
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <AppText variant="body-bold" className="text-sm">Kode verifikasi</AppText>
-              <View className="rounded-full bg-primary-fixed/25 px-3 py-1">
-                <AppText variant="body-bold" className="text-xs text-primary">WhatsApp</AppText>
-              </View>
+        <Reveal delay={140} duration={420}>
+          <View className="flex-row items-center justify-between">
+            <AppText variant="body-bold" className="text-[13px]">
+              Kode verifikasi
+            </AppText>
+            <View className="rounded-full bg-primary-fixed/30 px-3 py-1">
+              <AppText variant="body-bold" className="text-[11px] text-primary">
+                WhatsApp
+              </AppText>
             </View>
+          </View>
+          <View className="mt-2.5">
             <OtpInput onComplete={setCode} />
-            <View className="flex-row items-center justify-center gap-1">
-              <AppText variant="label">Kode belum diterima?</AppText>
-              <Pressable className="min-h-11 justify-center">
-                <AppText variant="body-bold" className="text-sm text-primary">Kirim ulang</AppText>
-              </Pressable>
-            </View>
           </View>
-
-          <View className="h-px bg-outline-variant/40" />
-
-          <View className="gap-2">
-            <AppText variant="body-bold" className="text-sm">Kata sandi baru</AppText>
-            <View className="h-14 flex-row items-center rounded-md border border-outline-variant/50 bg-surface-container-lowest pl-4">
-              <Icon name="lock-outline" size={20} color="#018737" />
-              <TextInput
-                accessibilityLabel="Kata sandi baru"
-                className="h-full flex-1 px-3 font-body text-base text-on-surface"
-                placeholder="Minimal 8 karakter"
-                placeholderTextColor="#718076"
-                secureTextEntry={!showPassword}
-                value={password}
-                onChangeText={setPassword}
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="h-14 w-14 items-center justify-center"
-                onPress={() => setShowPassword((value) => !value)}
-              >
-                <Icon name={showPassword ? 'eye-outline' : 'eye-off-outline'} size={20} color="#3e4a3e" />
-              </Pressable>
-            </View>
-            <AppText variant="label">Gunakan minimal delapan karakter.</AppText>
+          <View className="mt-2 flex-row items-center justify-center gap-1">
+            <AppText variant="label">Kode belum diterima?</AppText>
+            <Pressable className="min-h-9 justify-center px-1">
+              <AppText variant="body-bold" className="text-sm text-primary">
+                Kirim ulang
+              </AppText>
+            </Pressable>
           </View>
+        </Reveal>
 
-          <View className="gap-2">
-            <AppText variant="body-bold" className="text-sm">Konfirmasi kata sandi</AppText>
-            <View className={mismatch ? 'h-14 rounded-md border border-error bg-error-container/30' : 'h-14 rounded-md border border-outline-variant/50 bg-surface-container-lowest'}>
-              <TextInput
-                accessibilityLabel="Konfirmasi kata sandi"
-                className="h-full px-4 font-body text-base text-on-surface"
-                placeholder="Ulangi kata sandi baru"
-                placeholderTextColor="#718076"
-                secureTextEntry={!showPassword}
-                value={confirmation}
-                onChangeText={setConfirmation}
-              />
-            </View>
-            {mismatch ? <AppText variant="label" className="text-error">Kata sandi belum sama.</AppText> : null}
-          </View>
+        <View className="mt-6 gap-4">
+          <AuthField
+            label="Kata sandi baru"
+            icon="lock-outline"
+            placeholder="Minimal 8 karakter"
+            hint="Gunakan minimal delapan karakter."
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+            rightSlot={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
+          />
 
-          <Button size="lg" disabled={!valid} onPress={() => router.replace('/(auth)/sign-in')}>
-            Simpan kata sandi
-          </Button>
+          <AuthField
+            label="Konfirmasi kata sandi"
+            placeholder="Ulangi kata sandi baru"
+            error={mismatch ? 'Kata sandi belum sama.' : null}
+            secureTextEntry={!showPassword}
+            value={confirmation}
+            onChangeText={setConfirmation}
+            rightSlot={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((value) => !value)} />}
+          />
         </View>
 
-        <Pressable className="mt-4 min-h-12 items-center justify-center" onPress={() => router.back()}>
-          <AppText variant="body-bold" className="text-sm text-primary">Ubah nomor WhatsApp</AppText>
-        </Pressable>
+        <Reveal delay={350} duration={420}>
+          <AuthButton className="mt-7" disabled={!valid} onPress={() => router.replace('/(auth)/sign-in')}>
+            Simpan kata sandi
+          </AuthButton>
+        </Reveal>
+
+        <Reveal delay={420} duration={380} from="fade">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ubah nomor WhatsApp"
+            className="mt-3 min-h-11 items-center justify-center"
+            onPress={() => router.back()}
+          >
+            <AppText variant="body-bold" className="text-sm text-primary">
+              Ubah nomor WhatsApp
+            </AppText>
+          </Pressable>
+        </Reveal>
       </ScreenScroll>
     </View>
   );

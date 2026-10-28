@@ -19,7 +19,7 @@ Sumber: `unand-hub-fe/PRODUCT.md` (bagian mobile). Dokumen ini merangkum kebutuh
 
 ## Cakupan versi pertama
 
-Autentikasi (login, registrasi mitra, OTP, reset password mitra, refresh, logout), profil, pencarian dan detail dosen, submission, project/logbook, chat REST dengan WebSocket untuk event realtime, serta inbox notifikasi dalam aplikasi. Per 28 September 2026, API auth, pencarian dosen, submission, project/logbook, attachment domain, dan chat tersedia; endpoint profil/attachment profil serta inbox notifikasi masih menunggu backend.
+Autentikasi (login, registrasi mitra, OTP, reset password mitra, refresh, logout), profil, pencarian dan detail dosen, submission, project/logbook, chat REST dengan WebSocket untuk event realtime, serta inbox notifikasi dalam aplikasi. Direktori/master akademik, profil beserta attachment, submission actions/attachment, project/logbook, dan notifikasi memiliki kontrak `ready-for-mobile` yang masih memerlukan runtime verification. Auth/session dan baseline submission list/detail masih blocked; kontrak rinci chat tetap Draft sehingga UI chat tetap mock.
 
 Di luar cakupan: push notification, SSO/login pihak ketiga, diskusi publik, komentar, berita, banner, rating, eksplorasi pengabdian, edit/hapus pesan chat, dan statistik yang tidak tersedia dari API. Reset password dosen dilakukan admin melalui dashboard.
 

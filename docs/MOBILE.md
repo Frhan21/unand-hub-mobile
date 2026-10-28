@@ -1,73 +1,63 @@
 # Spesifikasi fitur mobile
 
-Diselaraskan dengan kontrak `unand-hub-api/docs/specs/` dan implementasi backend per 28 September 2026. Semua path endpoint di bawah relatif terhadap `/api/v1`; kontrak API tetap menjadi sumber utama bila dokumen ini tertinggal. Dashboard admin tidak termasuk cakupan aplikasi ini.
+Diselaraskan dengan kontrak `unand-hub-api/docs/specs/` dan register mobile-core vault per 26 Oktober 2026. Semua path endpoint di bawah relatif terhadap `/api/v1`; kontrak backend berstatus Disetujui tetap menjadi sumber utama. Status `ready-for-mobile` berarti kontrak cukup untuk verifikasi frontend, bukan bukti integrasi telah selesai. Dashboard admin tidak termasuk cakupan aplikasi ini.
 
 ## Navigasi dan slicing UI — disetujui
 
-Aplikasi memakai empat tab untuk kedua role: **Beranda**, **Chat**, **Notifikasi**, dan **Profil**. Beranda menjadi pusat kerja dengan dua ringkasan aktivitas utama: submission dan project. Direktori dosen diakses dari quick action Beranda, sedangkan logbook diakses dari detail project. Profil menyediakan shortcut sekunder ke aktivitas, bukan menjadi pusat monitoring.
+Aplikasi memakai empat tab untuk kedua role: **Beranda**, **Chat**, **Notifikasi**, dan **Profil**. Beranda menjadi pusat kerja berbasis peran: CTA utama Mitra **Temukan Dosen** dan CTA utama Dosen **Tinjau Pengajuan**. Direktori dosen diakses dari quick action Beranda, sedangkan logbook dari detail project. Role final berasal dari `/auth/me`; selector role mock tidak lagi dipakai setelah login. Root router melindungi seluruh route domain dengan `Stack.Protected`, sedangkan auth hanya tersedia saat sesi belum terautentikasi.
 
-Slicing memakai shell mock Mitra dan Dosen yang berbeda. Mitra melihat submission aktif, project berjalan, kelengkapan profil, organisasi, dan legalitas. Dosen melihat submission yang perlu ditinjau, project bimbingan, identitas akademik, dan kepakaran. Pemilihan role pada login hanya untuk preview UI; setelah integrasi API, role final wajib berasal dari `/auth/me`.
+Arah visual **Deep Heritage / Warisan Andalas** memakai band hijau–emas pada header, CTA prioritas, dan empty state; workspace tetap dominan terang dan mudah dipindai. Berita tetap data mock karena belum termasuk API v1. Post-login memiliki komponen reusable untuk loading, empty, error/retry, priority card, dan label fixture. Implementasi 28 Oktober 2026 masih fixture UI untuk profil, submission, project/logbook, notifikasi, dan chat kecuali session/auth foundation; label non-live wajib dipertahankan sampai runtime contract verification.
 
-Arah visual mengikuti Stitch dengan pengembangan institusional modern: hijau Unand sebagai warna utama, emas sebagai aksen terbatas, permukaan terang, empat tab yang tidak bertabrakan, dan layout Android-first. Logo `assets/images/Logo ptnbh.png` hanya tampil pada splash/session dan auth. Berita tetap data mock di bawah aktivitas Beranda karena belum termasuk API v1.
+## Authentication — integrasi berjalan
 
-Setiap domain perlu memiliki rancangan loading, empty, error/retry, dan success. Selama fase slicing, state tersebut boleh memakai data mock dan tidak menyatakan endpoint telah terintegrasi.
+**Aktor:** mitra login dengan telepon, dosen dengan email. Login memakai `identifier` + `password`; `/auth/me` menentukan role.
 
-## Authentication — disetujui; endpoint dicatat tersedia
+**Layar:** login, request/verifikasi OTP registrasi mitra, request/verifikasi OTP reset password mitra, dan pemulihan session. Reset password dosen dilakukan admin.
 
-**Aktor:** mitra login dengan telepon, dosen dengan email. Satu form login memakai `identifier` + `password`, dengan switch role visual untuk mengganti label, placeholder, dan keyboard. Setelah login, `/auth/me` tetap menentukan navigasi berdasarkan role.
-
-**Layar:** login, request OTP registrasi mitra, verifikasi OTP enam digit beserta data registrasi, request OTP reset password mitra, verifikasi OTP dan password baru, serta layar loading pemulihan session. Reset password dosen melalui admin dashboard, bukan mobile.
-
-**Aturan:** request OTP selalu menampilkan respons generik (jangan mengungkap apakah nomor terdaftar). OTP berisi enam digit, berlaku lima menit, maksimal tiga percobaan, dan dapat dikirim ulang setelah 60 detik; batas percobaan atau kirim ulang terlalu cepat menghasilkan 429. Verifikasi registrasi yang berhasil menyimpan pasangan token dan menuju pelengkapan profil. Access token berlaku 12 jam; refresh token berlaku tiga hari, sekali pakai, dan dirotasi. 401 → refresh sekali → ulangi request; refresh gagal → hapus session dan kembali ke login. Bila jaringan putus saat verifikasi, user dapat mencoba lagi. Logout menghapus token lokal.
+**Aturan:** access token berlaku 12 jam; refresh token tiga hari, sekali pakai, dan dirotasi. 401 → refresh sekali → replay sekali; refresh gagal → bersihkan session. Role `/auth/me` cukup untuk route guard; profile completeness dibaca terpisah. OTP enam digit, TTL/cooldown/attempt mengikuti konfigurasi backend dan request OTP selalu merespons generik. Belum ada stable application error code maupun payload TTL/cooldown; mobile tidak branch pada `message`, dan countdown adalah UX client. Secure storage, refresh/replay, session restore, login, dan logout telah diimplementasikan; register/reset API dan smoke Android masih berjalan.
 
 **Endpoint:** `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/register/request-otp`, `/auth/register/verify`, `/auth/password/forgot`, `/auth/password/reset`; `GET /auth/me`.
 
-## Profil — draft; foto dan attachment menunggu API
+## Profil — ready-for-mobile; verifikasi runtime diperlukan
 
 **Layar:** onboarding kelengkapan profil mitra, tampil/edit profil mitra, profil dosen sendiri, dan profil publik dosen.
 
-**Aturan:** rancangan field profil mitra meliputi nama lengkap, nomor telepon, jenis kelamin, tanggal lahir, email, institusi, jabatan, posisi, asal daerah, dan foto. Kelengkapan minimum menjadi prasyarat submission; tampilkan indikator lengkap/belum dan jelaskan field yang kurang. Form harus berlabel, tervalidasi, dan dinonaktifkan selama simpan. Data privat dosen (email/telepon) tidak ditampilkan pada profil publik; tampilkan hanya data API yang diizinkan, termasuk fakultas, program studi, kepakaran. Tampilkan nomor telepon hasil normalisasi API (misalnya `+62...`). Upload foto/attachment gagal tidak membatalkan data profil yang sudah tersimpan.
+`GET /profile` dan partial `PUT /profile` memuat `profile_completeness` (`is_complete`, ordered `missing_fields`) dan `attachments`. Urutan canonical kelengkapan adalah `name`, `phone_number`, `agency_name`, `position`, `address`. `phone_number` tidak diubah melalui update profil. Data privat dosen tidak ditampilkan publik.
 
-**Menunggu API:** kontrak endpoint profil dan alur upload foto belum final di spec vault. Surat SK dan SIUP (maksimal lima attachment) hanya ditampilkan bila endpoint tersedia. Jangan menganggap endpoint attachment submission dapat dipakai untuk profil tanpa kontrak backend.
+Attachment profil memakai `POST /profile/attachments` multipart `file` + `document_type` (`photo`, `sk`, `siup`) dan `GET /profile/attachments/:aid`, maksimal lima attachment. Gunakan metadata publik `id`, authorized relative `url`, `original_name`, optional `document_type`, `mime_type`, `size_bytes`, `created_at`; jangan gunakan `file_path` atau legacy `mitra_profile.photo`.
 
-## Pencarian dosen — disetujui; endpoint dicatat tersedia
+## Pencarian dosen — ready-for-mobile; verifikasi runtime diperlukan
 
-**Aktor:** mitra dan dosen terautentikasi. **Layar:** daftar dosen dengan search/filter/paginasi dan detail profil publik.
+Gunakan `GET /users` dengan `role=dosen`, `name`, `expertise`, UUID exact-match `faculty_id`, UUID exact-match `study_program_id`, `page`, dan `per_page`; default 20 dan maksimum 100. Respons list berada di `data.users` + `data.meta`. Detail memakai `dosen_profile` atau `GET /users/:id`; gunakan `image_url`, bukan `avatar`. Batalkan request lama saat query berubah, reset page, dan jangan tampilkan email/telepon privat.
 
-**Aturan:** gunakan satu query `GET /users` dengan `role=dosen`, `name`, `expertise`, `faculty`, `study_program`, `page`, `per_page`; default 20 dan maksimum 100 item per halaman. Filter dapat dikombinasikan. Detail memakai `dosen_profile` dari listing atau `GET /users/:id`. Gunakan infinite scroll atau tombol “Muat berikutnya”, tanpa request tambahan setelah halaman terakhir. Batalkan request pencarian lama saat query berubah. Jika kosong, tampilkan ajakan mengubah filter. Jangan tampilkan data privat. Aksi “Mulai chat” dan “Buat submission” pada detail dosen hanya muncul ketika endpoint terkait siap; form submission mengisi dosen tujuan.
+## Master akademik — ready-for-mobile; verifikasi runtime diperlukan
 
-## Submission — disetujui; API tersedia
+`GET /academic/faculties?search=&page=1&per_page=20` dan `GET /academic/prodi?search=&page=1&per_page=20` bersifat publik. `/academic/prodi` tidak menerima `faculty_id`. Array berada pada `data.faculties` atau `data.study_programs` dan pagination pada `data.meta`. ID master dipakai sebagai nilai `faculty_id`/`study_program_id` pada `/users`.
 
-**Aktor:** mitra membuat; dosen tujuan meninjau. **Layar mitra:** daftar/filter status, form dosen tujuan/judul/lokasi/deskripsi, upload maksimal tiga attachment masing-masing maksimal 20 MB, detail status/attachment/alasan penolakan. **Layar dosen:** daftar submission masuk, detail, keputusan terima atau tolak dengan alasan wajib.
+## Submission — baseline list/detail blocked
 
-**Aturan:** tidak ada draft UI; kirim form langsung menjadi `submitted`. Setelah submission memiliki ID, upload attachment selama status mengizinkan. Status: `submitted`, `accepted`, `rejected`, `cancelled`. Mitra hanya dapat membatalkan saat `submitted`; perubahan dosen tujuan dilakukan dengan membatalkan submission lama dan membuat yang baru. Submission `accepted` membuat tepat satu project. Dosen yang bukan tujuan tidak melihat tombol keputusan, sedangkan backend membatasi akses. Saat upload gagal, submission yang sudah dibuat tetap ada dan upload dapat diulang bila status masih memperbolehkan. Daftar mengembalikan `data.submissions` dan `data.total` tanpa pagination meta.
+Mitra membuat submission kepada satu dosen; dosen tujuan menerima atau menolak. Attachment opsional maksimal tiga, masing-masing maksimal 20 MB, dan diunggah setelah submission memiliki ID.
 
-**Endpoint:** `POST /submissions`, `GET /submissions`, `GET /submissions/:id`, `POST /submissions/:id/attachments`, `GET /submissions/:id/attachments/:aid`, `POST /submissions/:id/accept`, `POST /submissions/:id/reject`, `POST /submissions/:id/cancel`. Streaming attachment mendukung `?download=1` dan HTTP Range.
+SUBMISSION-01 masih blocked: mapper timestamp harus diperbaiki dan diverifikasi agar tidak menghasilkan zero time; kontrak status creation `submitted` versus contoh runtime/register `pending` harus direkonsiliasi; keputusan list/filter/pagination serta detail reference harus final. Jangan mengunci enum, mengurutkan, atau menampilkan timestamp sebelum blocker selesai.
 
-## Project dan logbook — disetujui; API tersedia
+SUBMISSION-02 dan ATTACHMENT-01 ready-for-mobile: accept tanpa body mengembalikan Project lengkap; reject mengirim `{reason}`; reject/cancel sukses memakai `data:null`. Attachment memakai metadata publik aman dan tidak pernah `file_path`. Streaming mendukung `?download=1` dan HTTP Range.
 
-**Layar:** daftar/detail project dan status, daftar logbook terbaru dulu, form tanggal/waktu/detail/lokasi/attachment, edit/hapus entry milik penulis, serta aksi penyelesaian dan pembatalan.
+## Project dan logbook — ready-for-mobile; verifikasi runtime diperlukan
 
-**Aturan:** project berasal dari submission yang diterima; tidak ada form pembuatan project tersendiri. Status `active` → `completion_requested` oleh mitra; dosen dapat mengubah `active` atau `completion_requested` menjadi `completed`. Mitra dan dosen peserta project dapat membatalkan. Mitra dan dosen dapat membuat logbook; edit, hapus, dan upload attachment hanya untuk entry milik penulis. Maksimal lima attachment per entry. Penulisan hanya diizinkan saat project `active`; project `completed` atau `cancelled` bersifat terminal. Daftar project dan logbook memakai pagination pada `data.meta`. Tampilkan riwayat status hanya bila API menyediakannya.
+Project berasal dari submission accepted. Status: `active` → `completion_requested` → `completed`, `active` → `completed`, atau `active` → `cancelled`. Action status tanpa body dan sukses memakai `data:null`. List memakai `data.projects` + `data.meta`.
 
-**Endpoint:** `GET /projects`, `GET /projects/:id`, `POST /projects/:id/request-completion`, `POST /projects/:id/complete`, `POST /projects/:id/cancel`, `GET/POST /projects/:id/logbooks`, `GET/PUT/DELETE /logbooks/:id`, `POST /logbooks/:id/attachments`, `GET /logbooks/:id/attachments/:aid`.
+Logbook hanya dapat ditulis saat project `active`; edit/delete/upload hanya oleh creator. Input tanggal/waktu memakai `YYYY-MM-DD` dan `HH:mm`; format response runtime harus diverifikasi sebelum parser dibuat. Attachment logbook hanya detected `image/*`, maksimum lima, dan memakai metadata publik aman.
 
-## Chat — disetujui; API tersedia
+## Chat — not-ready; kontrak rinci masih Draft
 
-**Layar:** conversation terbaru dulu dengan avatar/nama/preview, thread dengan composer/attachment dan status pending/failed, serta entry dari detail dosen. Chat bisa dimulai tanpa submission.
+UI chat tetap mock. `unand-hub-api/docs/specs/chat.md` masih Draft; jangan mengintegrasikan REST, attachment, read/typing, atau WebSocket sampai spec Approved dan CHAT-01 verified.
 
-**Aturan:** aksi persisten memakai REST. WebSocket standar di `GET /ws` menggunakan `Authorization: Bearer <access_token>` dan menerima envelope `{event,data}` untuk `message.new`, `message.read`, `typing.start`, `typing.stop`, dan `conversation.new`; chat tetap berfungsi melalui REST bila socket gagal. Buat UUID v4 `client_msg_id` sebelum kirim dan gunakan kembali saat retry untuk idempotensi. Maksimal satu attachment per pesan: upload lebih dulu dengan `client_msg_id`, lalu kirim message berisi `attachment_id`. Paginasi pesan memakai `before`, `after`, `limit` dengan default 30 dan maksimum 100. Jeda reconnect 1, 2, 4 detik hingga maksimum 30 detik, lalu ambil pesan tertinggal memakai `after`. Kirim typing indicator paling sering sekali per tiga detik dan read marker tanpa body ketika thread dibuka/difokus. Tidak ada edit/hapus message.
+## Notifikasi — ready-for-mobile; verifikasi runtime diperlukan
 
-**Endpoint:** `POST /conversations`, `GET /conversations`, `GET/POST /conversations/:id/messages`, `POST /conversations/:id/read`, `POST /conversations/:id/typing`, `POST /conversations/:id/attachments`, `GET /conversations/:id/attachments/:aid`, `GET /ws`.
+Endpoint: `GET /notifications?page=1&per_page=20`, `GET /notifications/unread-count`, `POST /notifications/:id/read`, dan `POST /notifications/read-all`. List memakai `data.notifications` + `data.meta`, unread memakai `data.count`, dan read actions sukses memakai `data:null`.
 
-## Notifikasi — draft; menunggu API
-
-**Layar:** badge unread, inbox terbaru dulu dengan paginasi cursor `before`, dan navigasi ke submission/project/conversation dari `entity_type` + `entity_id`.
-
-**Aturan:** tanpa push notification; tarik inbox ketika aplikasi dibuka, kembali ke foreground, dan setelah aksi utama (submission, keputusan, pesan). Pesan notifikasi adalah snapshot dari API, bukan teks yang dibangun ulang oleh client. Deep link ke entity hilang/tidak dapat diakses menampilkan pesan umum tanpa crash. Unread chat mengikuti read state conversation, terpisah dari badge inbox. Backend mencegah notifikasi atas aksi sendiri; FE tidak membuat ulang notifikasi yang gagal dibuat backend. Tampilkan data retensi sesuai API.
-
-**Endpoint rancangan:** `GET /notifications` (`before`, `limit`), `GET /notifications/unread-count`, `POST /notifications/:id/read`, `POST /notifications/read-all`. Seluruhnya **menunggu API**; belum ada handler backend.
+`entity_type` v1 hanya `submission`, `project`, atau `conversation`. Field actor/target/read dapat null atau omitted. Jika target unsupported, hilang, atau tidak dapat diakses, tampilkan `message` tanpa navigasi. Tidak ada push, filter server, atau delete pada v1; unread chat terpisah dari inbox.
 
 ## Kontrak respons dan error
 
-Semua respons memakai envelope `{code,message,data}`. Aksi logout, delete, dan perubahan status yang berhasil mengembalikan 200 dengan envelope, bukan 204. Gunakan pesan aman dari API: 400 untuk input tidak valid, 401 untuk autentikasi, 403 untuk izin atau kepemilikan, 404 untuk resource hilang, 409 untuk konflik status/batas attachment, dan 429 untuk pembatasan OTP. Backend tetap menjadi sumber keputusan authorization; UI hanya menyembunyikan aksi yang tidak berlaku.
+Semua respons memakai envelope `{code,message,data}`. Aksi tanpa entity berhasil mengembalikan 200 dengan `data:null`. Backend menentukan authorization; UI hanya menyembunyikan aksi yang tidak berlaku. Belum ada stable application error code lintas domain, sehingga mobile tidak boleh branch pada `message`. Gunakan HTTP status dan field data yang secara eksplisit dikontrak.

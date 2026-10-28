@@ -1,3 +1,5 @@
+import type { ProjectStatus } from '@/features/post-login/model/project-actions';
+
 export const images = {
   budi: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA9WHIwCfkgpoGzRDEI-I-KAQSZ62xF91_G9k28T2bL3W1bcuSQupYhxZAykizWtwMkQhfNCOTYlLfS1BR-_44e6OuObQt9h2ezwI9KI7kKzuKxXeuj1UlHIxosRLwQQE8OxZKGi4fX3c_YFL5pfSSPvCNEnIZbZMrEpdHyUwDZF_WYQ2RYBBdHLdHQnDYPRECo1BEqQxcZOyAeaMyfG7kwufXBi6rWHUtbeg606HpfgJX0uuZAN8cQiANu5PdLlAcaa7fxg44DdFFO',
   surya: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBgwEbxu9Hyq1rCjBa_M92N0i6XcnZ1lDcy0DAP3VPzJGrlCJsbzMOhG-IMd4bKvZJVjXrAjam-ClxGLTHvoS3PAPMhxHqMST1HcLI-4HV9N6rJVjpVcrSX8wl5DILbVYX8XXbXXVtNtZmDKHE2t2EwUotcdkNScUFd_Thiu7qmdJUjwzfLDT7heolmbYfOUS9kkAhfEECrgoL0K0vX7Z3an7P-KT6G0TzregNvUBJpcDcICNW7B7pyNpzCimhfb2yqCvnTohCenhWt',
@@ -15,6 +17,37 @@ export const activities = [
   { id: '3', title: 'Penerapan teknologi tepat guna di nagari', location: 'Kabupaten Agam', caption: 'Kolaborasi kampus dan masyarakat untuk solusi berkelanjutan.', image: images.news2 },
 ];
 
+export const submissions = [
+  {
+    id: 'umkm',
+    title: 'Digitalisasi UMKM Limau Manis',
+    partner: 'Mitra Usaha Bersama',
+    lecturerId: 'rina',
+    audience: 'dosen' as const,
+    decisionPending: true,
+    category: 'Digitalisasi UMKM',
+    location: 'Limau Manis, Padang',
+    budget: 'Rp18.000.000',
+    presentationLabel: 'Perlu ditinjau',
+    description: 'Penguatan pemasaran digital dan pencatatan usaha untuk pelaku UMKM di Limau Manis agar mampu bersaing di pasar lokal.',
+    attachments: [{ name: 'Proposal_Digitalisasi_UMKM.pdf', size: '1.2 MB', kind: 'pdf' as const }],
+  },
+  {
+    id: 'irigasi',
+    title: 'Sistem Irigasi Pintar',
+    partner: 'Kelompok Tani Lembah Anai',
+    lecturerId: 'surya',
+    audience: 'both' as const,
+    decisionPending: true,
+    category: 'Pertanian & Pangan',
+    location: 'Lembah Anai, Tanah Datar',
+    budget: 'Rp25.000.000',
+    presentationLabel: 'Menunggu keputusan',
+    description: 'Kelompok tani membutuhkan sistem irigasi berbasis sensor untuk mengurangi pemborosan air saat musim kemarau dan menjaga kelembapan tanah secara konsisten.',
+    attachments: [{ name: 'Proposal_Awal_Irigasi.pdf', size: '1.8 MB', kind: 'pdf' as const }],
+  },
+];
+
 export const news = [
   { id: '1', category: 'Riset', title: 'Simposium Riset Nasional 2024 Dibuka Hari Ini', meta: '12 Okt 2024 · 3 menit', image: images.news1 },
   { id: '2', category: 'Pendanaan', title: 'Pendanaan Hibah Riset Internal Batch II Telah Diumumkan', meta: '10 Okt 2024 · 2 menit', image: images.news2 },
@@ -22,37 +55,68 @@ export const news = [
 ];
 
 export const lecturers = [
-  { id: 'surya', name: 'Prof. Dr. Surya Darma', nip: '197001012000031001', program: 'Sistem Informasi', bio: 'Ahli dalam pengembangan sistem informasi perusahaan dan tata kelola TI.', expertise: ['Enterprise Systems', 'IT Governance'], image: images.surya },
-  { id: 'rina', name: 'Dr. Rina Fitriana', nip: '198205152008122002', program: 'Teknik Komputer', bio: 'Penelitian fokus pada IoT dan jaringan sensor untuk pertanian cerdas.', expertise: ['IoT', 'Wireless Sensors', 'Smart Agriculture'], image: images.rina },
-  { id: 'fauzan', name: 'Ahmad Fauzan, M.Kom', nip: '198811222015041001', program: 'Informatika', bio: 'Spesialisasi rekayasa perangkat lunak agile dan aplikasi mobile.', expertise: ['Software Engineering', 'Mobile Dev'], image: images.fauzan },
+  { id: 'surya', name: 'Prof. Dr. Surya Darma', faculty: 'Fakultas Teknologi Informasi', program: 'Sistem Informasi', bio: 'Ahli dalam pengembangan sistem informasi perusahaan dan tata kelola TI.', expertise: ['Enterprise Systems', 'IT Governance'], image: images.surya },
+  { id: 'rina', name: 'Dr. Rina Fitriana', faculty: 'Fakultas Teknologi Informasi', program: 'Teknik Komputer', bio: 'Penelitian fokus pada IoT dan jaringan sensor untuk pertanian cerdas.', expertise: ['IoT', 'Wireless Sensors', 'Smart Agriculture'], image: images.rina },
+  { id: 'fauzan', name: 'Ahmad Fauzan, M.Kom', faculty: 'Fakultas Teknologi Informasi', program: 'Informatika', bio: 'Spesialisasi rekayasa perangkat lunak agile dan aplikasi mobile.', expertise: ['Software Engineering', 'Mobile Dev'], image: images.fauzan },
 ];
 
 export const conversations = [
-  { id: 'budi', name: 'Dr. Budi Santoso', time: '10:42', preview: 'Revisi bab 3 sudah saya baca, tolong perbaiki bagian metodologi.', unread: 2, image: images.dosenDetail },
-  { id: 'team', name: 'Tim Pengmas 2024', time: 'Kemarin', preview: 'Siti: Baik pak, nanti sore kita kumpul di lab.', unread: 4 },
-  { id: 'rina', name: 'Rina Melati', time: 'Senin', preview: 'Makasih banyak ya catatannya!', unread: 0, image: images.rina },
-  { id: 'anita', name: 'Prof. Anita Rahma', time: '21 Okt', preview: 'Jadwal pendampingan minggu depan diundur ke hari Rabu.', unread: 0, image: images.fauzan },
+  { id: 'surya', name: 'Prof. Dr. Surya Darma', time: '10:42', preview: 'Revisi bab 3 sudah saya baca, tolong perbaiki bagian metodologi.', unread: 2, image: images.surya },
+  { id: 'rina', name: 'Dr. Rina Fitriana', time: 'Kemarin', preview: 'Jadwal pendampingan minggu depan diundur ke hari Rabu.', unread: 0, image: images.rina },
+  { id: 'fauzan', name: 'Ahmad Fauzan, M.Kom', time: 'Senin', preview: 'Makasih banyak ya catatannya!', unread: 0, image: images.fauzan },
 ];
 
 export const notifications = [
-  { id: '1', icon: 'check-decagram-outline' as const, title: 'Submission diterima', body: 'Dr. Budi menerima pengajuan Sistem Irigasi Pintar. Project baru telah dibuat.', time: 'Baru saja', tone: '#006b2a' },
-  { id: '2', icon: 'message-text-outline' as const, title: 'Pesan dari Dr. Budi', body: 'Tolong perbaiki bagian metodologi sesuai catatan terbaru.', time: '10:30', tone: '#2563eb' },
-  { id: '3', icon: 'book-clock-outline' as const, title: 'Logbook menunggu tinjauan', body: 'Catatan kegiatan survei sistem irigasi berhasil dikirim.', time: 'Kemarin', tone: '#b45309' },
-  { id: '4', icon: 'flag-checkered' as const, title: 'Project selesai', body: 'Project pendampingan UMKM telah ditandai selesai oleh dosen.', time: '21 Okt', tone: '#6b7280' },
+  { id: '1', title: 'Submission diterima', body: 'Dr. Surya Darma menerima pengajuan Sistem Irigasi Pintar. Project baru telah dibuat.', time: 'Baru saja', read: false, target: { type: 'submission' as const, id: 'irigasi' } },
+  { id: '2', title: 'Pesan dari Prof. Dr. Surya Darma', body: 'Tolong perbaiki bagian metodologi sesuai catatan terbaru.', time: '10:30', read: false, target: { type: 'conversation' as const, id: 'surya' } },
+  { id: '3', title: 'Logbook menunggu tinjauan', body: 'Catatan kegiatan survei sistem irigasi berhasil dikirim.', time: 'Kemarin', read: false, target: { type: 'project' as const, id: 'irigasi' } },
+  { id: '4', title: 'Permintaan penyelesaian', body: 'Pendampingan Digitalisasi UMKM memasuki tahap permintaan penyelesaian.', time: 'Kemarin', read: false, target: { type: 'project' as const, id: 'umkm-pendampingan' } },
+  { id: '5', title: 'Logbook ditinjau', body: 'Catatan penyusunan laporan komposisi tanah telah ditinjau dosen.', time: '2 hari lalu', read: true, target: { type: 'project' as const, id: 'irigasi' } },
+  { id: '6', title: 'Pengingat pendampingan', body: 'Sesi pendampingan mingguan dijadwalkan ulang.', time: '21 Okt', read: true, target: null },
+  { id: '7', title: 'Project selesai', body: 'Project pendampingan UMKM telah ditandai selesai oleh dosen.', time: '21 Okt', read: true, target: { type: 'project' as const, id: 'umkm-pendampingan' } },
+  { id: '8', title: 'Pesan dari Dr. Rina Fitriana', body: 'Materi pendampingan sudah saya kirim melalui email.', time: '20 Okt', read: true, target: { type: 'conversation' as const, id: 'rina' } },
+  { id: '9', title: 'Pembaruan sistem', body: 'Aplikasi diperbarui dengan perbaikan stabilitas.', time: '18 Okt', read: true, target: null },
 ];
 
-export const project = {
-  id: 'irigasi',
-  title: 'Pengembangan Sistem Irigasi Pintar',
-  partner: 'Kelompok Tani Lembah Anai',
-  lecturer: 'Dr. Aris Purwanto',
-  progress: 65,
-  status: 'active' as const,
-  category: 'Pertanian & Pangan',
-  description: 'Perancangan sistem irigasi berbasis sensor untuk mengoptimalkan penggunaan air pada lahan pertanian mitra.',
+export type ProjectFixture = {
+  id: string;
+  title: string;
+  partner: string;
+  lecturerId: string;
+  lecturer: string;
+  progress: number;
+  status: ProjectStatus;
+  category: string;
+  description: string;
 };
 
+/** Dua fixture memuat status berbeda agar matrix action teruji visualnya. */
+export const projects: ProjectFixture[] = [
+  {
+    id: 'irigasi',
+    title: 'Pengembangan Sistem Irigasi Pintar',
+    partner: 'Kelompok Tani Lembah Anai',
+    lecturerId: 'surya',
+    lecturer: 'Prof. Dr. Surya Darma',
+    progress: 65,
+    status: 'active',
+    category: 'Pertanian & Pangan',
+    description: 'Perancangan sistem irigasi berbasis sensor untuk mengoptimalkan penggunaan air pada lahan pertanian mitra.',
+  },
+  {
+    id: 'umkm-pendampingan',
+    title: 'Pendampingan Digitalisasi UMKM',
+    partner: 'Mitra Usaha Bersama',
+    lecturerId: 'rina',
+    lecturer: 'Dr. Rina Fitriana',
+    progress: 90,
+    status: 'completion_requested',
+    category: 'Digitalisasi UMKM',
+    description: 'Pendampingan pemasaran digital dan pencatatan usaha untuk pelaku UMKM hingga laporan akhir.',
+  },
+];
+
 export const logbooks = [
-  { id: '1', title: 'Survei Sistem Irigasi', place: 'Lembah Anai', date: 'Jumat, 13 Okt', time: '09.00 - 11.30', status: 'accepted' as const, label: 'Terverifikasi', detail: 'Observasi titik sumber air dan pengukuran awal kebutuhan sensor.' },
-  { id: '2', title: 'Penyusunan Laporan Komposisi Tanah', place: 'Laboratorium Fakultas Pertanian', date: 'Rabu, 11 Okt', time: '14.00 - 16.00', status: 'pending' as const, label: 'Menunggu', detail: 'Kompilasi data sampel tanah bersama tim dosen.' },
+  { id: '1', projectId: 'irigasi', by: 'Anda', title: 'Survei Sistem Irigasi', place: 'Lembah Anai', date: 'Jumat, 13 Okt', time: '09.00 - 11.30', status: 'accepted' as const, label: 'Terverifikasi', detail: 'Observasi titik sumber air dan pengukuran awal kebutuhan sensor.' },
+  { id: '2', projectId: 'irigasi', by: 'Dosen pendamping', title: 'Penyusunan Laporan Komposisi Tanah', place: 'Laboratorium Fakultas Pertanian', date: 'Rabu, 11 Okt', time: '14.00 - 16.00', status: 'pending' as const, label: 'Menunggu', detail: 'Kompilasi data sampel tanah bersama tim dosen.' },
 ];

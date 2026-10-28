@@ -3,13 +3,15 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FloatingTabButton } from "@/components/ui/floating-tab-button";
+import { SessionGate } from "@/features/post-login/components/session-gate";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const bottomPadding = Math.max(insets.bottom, 8);
 
   return (
-    <Tabs className="flex-1 bg-background">
+    <SessionGate allow="authenticated">
+      <Tabs className="flex-1 bg-background">
       <TabSlot />
 
       <TabList asChild>
@@ -55,6 +57,7 @@ export default function TabLayout() {
           </TabTrigger>
         </View>
       </TabList>
-    </Tabs>
+      </Tabs>
+    </SessionGate>
   );
 }

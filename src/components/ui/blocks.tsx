@@ -86,7 +86,9 @@ const statusTone = {
   pending: 'bg-tertiary/25 text-on-surface',
 } as const;
 
-export function StatusBadge({ status, label }: { status: keyof typeof statusTone; label: string }) {
+export type StatusTone = keyof typeof statusTone;
+
+export function StatusBadge({ status, label }: { status: StatusTone; label: string }) {
   return (
     <View className={cn('self-start rounded-full px-3 py-1', statusTone[status].split(' ')[0])}>
       <AppText variant="small" className={cn('font-medium tracking-wider text-xs uppercase', statusTone[status].split(' ')[1])}>

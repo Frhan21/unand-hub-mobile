@@ -1,62 +1,70 @@
 # Rencana implementasi mobile
 
-Diadaptasi dari `unand-hub-fe/TODO-MOBILE.md`. Checklist ini melacak **kode dalam repo ini**, bukan progres dashboard atau kesiapan backend. Slicing UI memakai data mock dan tidak berarti integrasi fiturnya selesai. Periksa status endpoint pada kontrak API sebelum memulai item bertanda **menunggu API**. Detail perilaku dan kriteria tiap fitur ada di [MOBILE.md](MOBILE.md).
+Checklist ini melacak kode dalam repo, bukan kesiapan backend. Slicing mock tidak berarti fitur terintegrasi. Status kontrak terperinci ada pada vault `frontend-mobile/DTO-BLOCKERS.md`; urutan kerja ada di `docs/issue/vault-sync-api-readiness/`.
 
-## Prasyarat API (diverifikasi 28 September 2026)
+## Prasyarat API
 
-- Tersedia: auth (login, OTP, refresh/logout, `/auth/me`, reset password), user CRUD dan pencarian dosen, submission beserta attachment/keputusan/cancel, project/logbook beserta attachment dan perubahan status, serta chat REST/WebSocket.
-- Menunggu: endpoint profil dan attachment profil (foto, SK/SIUP), serta inbox notifikasi.
+- `blocked`: SUBMISSION-01. AUTH-01 telah diputuskan memakai role `/auth/me`; AUTH-02 memakai generic response tanpa branch pada `message`.
+- `ready-for-mobile`, menunggu runtime verification: USER-01, ACADEMIC-01, PROFILE-01/02, SUBMISSION-02, ATTACHMENT-01, PROJECT-01, LOGBOOK-01/02, NOTIFICATION-01.
+- `not-ready`: CHAT-01 karena backend spec masih Draft.
+- [x] Tetapkan base URL development `http://localhost:8080/api/v1` dengan override `EXPO_PUBLIC_API_BASE_URL`; production masih kosong.
+- [ ] Jalankan runtime contract smoke check dan ubah status vault menjadi `verified` hanya untuk kontrak yang lulus.
 
 ## 0. Fondasi
 
-- [x] Sesuaikan aplikasi template dengan identitas dan desain Unand Hub dari [Stitch](https://stitch.withgoogle.com/projects/15242648493969521595).
-- [x] Pasang design system Stitch (NativeWind v4, token warna/tipografi, font Manrope/Inter, Material Design Icons) beserta primitives di `src/components/ui/`; routing `(auth)`, `(tabs)`, dan detail mock sudah berjalan.
-- [x] Slice layar auth dari Stitch (sign-in, registrasi mitra OTP 2 langkah, reset password 2 langkah) sebagai UI statis; validasi lokal saja.
-- [x] Slice Home, direktori/detail dosen, chat list/detail, notifikasi, profil mitra, submission, project, dan logbook menggunakan data mock dari Stitch; belum terhubung API.
-- [x] Rapikan slicing shell utama: empat tab (Beranda, Chat, Notifikasi, Profil), shell mock Mitra/Dosen, Beranda sebagai pusat aktivitas, profil role-specific, auth memakai logo resmi, serta token warna Stitch (Primary `#018737`, Secondary `#4CAF50`, Tertiary `#FFDD00`, Neutral `#F5F7F6`).
-- [ ] Lanjutkan penyelarasan pixel-level seluruh route terhadap screen Stitch dan validasi Android; detail visual masih dapat berubah.
-- [ ] Lengkapi state mock loading, empty, error/retry, dan success pada domain utama; data mock tidak menandakan integrasi API selesai.
-- [ ] Audit seluruh route, target navigasi, safe area, keyboard, touch target, fallback image, dan konsistensi komponen; validasi perangkat Android dilakukan setelah audit kode/visual.
-- [ ] Tentukan base URL untuk development/production dan siapkan client HTTP, penanganan 401/refresh sekali, serta type dari kontrak API.
-- [ ] Siapkan komponen form, badge, modal, loading, empty, dan error sesuai kebutuhan layar; evaluasi styling Tailwind-compatible/pola shadcn yang direncanakan vault terhadap stack Expo yang sudah ada.
+- [x] Pasang identitas/design system Deep Heritage, empat tab, shell role-aware Mitra/Dosen, auth UI, dan route detail fixture.
+- [x] Lindungi auth/tabs dan seluruh deep-link domain dengan session guard berbasis `/auth/me` tanpa selector role mock.
+- [x] Tambahkan model pure dan unit test untuk route/session, role/status action matrix, home, profil, direktori, logbook, notifikasi, dan capability Chat.
+- [ ] Selesaikan audit visual perangkat, route, safe area, keyboard, touch target, fallback image, dan Android. Audit statis + Android JS export lulus 28 Oktober 2026; smoke emulator/perangkat belum dilakukan karena ADB/SDK tidak tersedia di environment agent.
+- [x] Siapkan API/session foundation: base URL, secure token, refresh/replay, restore, login, dan logout lokal-aman.
+- [ ] Pastikan semua async action terintegrasi memiliki loading/empty/error/retry/success serta submit guard; fixture UI sudah menyediakan presentasi state reusable, tetapi banyak jalur error belum dapat dipicu sebelum API terhubung.
 
-## 1. Session dan autentikasi
+## 1. Session dan autentikasi — implementasi berjalan
 
-- [ ] Simpan token di secure storage, pulihkan session lewat `/auth/me`, dan arahkan navigasi mitra/dosen menurut role. Layar loading session (`src/app/index.tsx`) masih placeholder.
-- [ ] Hubungkan layar auth statis ke endpoint (`login`, `register/request-otp`, `register/verify`, `password/forgot`, `password/reset`); jaga pesan request OTP tetap generik.
-- [ ] Hapus session saat refresh gagal; uji login, token kedaluwarsa/rotasi, pemulihan, logout, dan jaringan terputus.
+- [x] Gunakan role `/auth/me` untuk route guard; profile completeness dibaca terpisah.
+- [x] Tetapkan countdown OTP sebagai UX client dan jangan branch pada response `message`.
+- [x] Simpan token di secure storage, pulihkan session, refresh sekali, dan logout aman.
+- [x] Hubungkan login nyata dengan pending/error state.
+- [ ] Hubungkan register OTP dan reset password ke API.
 
-## 2. Profil dan pencarian dosen
+## 2. Profil dan pencarian dosen — ready-for-mobile
 
-- [ ] Onboarding dan edit profil mitra, indikator kelengkapan, profil dosen sendiri dan publik; batasi tampilan data privat.
-- [ ] Foto serta attachment profil (SK/SIUP) — **menunggu API**.
-- [ ] Daftar dosen dengan pencarian/filter gabungan, paginasi, pembatalan request lama, dan detail publik.
-- [ ] Aksi chat/submission dari detail dosen dan isi dosen tujuan pada form submission.
+- [ ] Verifikasi lalu implementasikan profile completeness dan partial update; `phone_number` read-only pada profile update.
+- [ ] Verifikasi lalu implementasikan attachment `photo`/`sk`/`siup`, maksimal lima, tanpa `file_path` atau legacy profile photo.
+- [ ] Verifikasi lalu implementasikan direktori/detail dosen dengan `faculty_id` dan `study_program_id` UUID.
+- [ ] Muat master fakultas/prodi; jangan kirim `faculty_id` ke `/academic/prodi`.
+- [ ] Batalkan request pencarian stale dan jangan tampilkan data privat dosen.
 
-## 3. Submission
+## 3. Submission — baseline blocked
 
-- [ ] Form submission tanpa draft dan upload hingga tiga attachment; pertahankan submission jika upload gagal.
-- [ ] Daftar/detail/filter submission mitra dan dosen, cancel saat `submitted`, keputusan terima/tolak dengan alasan, serta link project.
+- [ ] Perbaiki/verifikasi timestamp, rekonsiliasi status `submitted`/`pending`, dan finalkan list/detail scope.
+- [ ] Setelah SUBMISSION-01 verified, implementasikan create/list/detail tanpa draft.
+- [ ] Upload maksimal tiga attachment, masing-masing 20 MB, dengan metadata aman tanpa `file_path`.
+- [ ] Implementasikan cancel, reject dengan reason, dan accept yang memakai Project response server.
 
-## 4. Project dan logbook
+## 4. Project dan logbook — ready-for-mobile
 
-- [ ] Daftar/detail project beserta status; logbook terbaru dulu, buat/edit/hapus entry milik penulis, upload maksimal lima attachment.
-- [ ] Request completion mitra, complete dosen, cancel, dan sembunyikan aksi logbook setelah project tidak lagi `active`.
+- [ ] Verifikasi lalu implementasikan list/detail Project dan action role/status.
+- [ ] Verifikasi serialization date/time sebelum membuat parser logbook.
+- [ ] Implementasikan CRUD logbook creator-only saat Project `active`.
+- [ ] Upload maksimal lima attachment logbook yang terdeteksi `image/*`.
 
-## 5. Chat
+## 5. Chat — not-ready
 
-- [ ] Daftar/detail conversation, pengiriman REST dengan `client_msg_id` yang tetap saat retry, attachment, read marker, dan typing indicator.
-- [ ] WebSocket receive-only, reconnect bertahap, ambil pesan tertinggal, dan pastikan chat tetap berjalan lewat REST tanpa socket.
+- [ ] Finalisasi dan setujui backend chat spec.
+- [ ] Setelah CHAT-01 verified, implementasikan REST baseline sebelum WebSocket enhancement.
 
-## 6. Notifikasi — menunggu API
+## 6. Notifikasi — ready-for-mobile
 
-- [ ] Badge unread, inbox cursor, tandai satu/semua dibaca, deep link ke entity, dan pesan umum saat entity hilang.
-- [ ] Refresh inbox ketika app dibuka/foreground serta setelah aksi utama; pisahkan unread chat dan inbox.
+- [ ] Verifikasi lalu implementasikan inbox page-based, unread count, read, dan read-all.
+- [ ] Tangani nullable/omitted actor, target, dan read fields.
+- [ ] Navigasikan hanya target submission/project/conversation yang tersedia; selain itu tampilkan message tanpa navigasi.
+- [ ] Pisahkan unread chat dari inbox; tidak ada push/filter/delete v1.
 
 ## 7. Pemeriksaan dan rilis
 
-- [ ] Tiap layar punya loading/success/empty/error, submit tidak ganda, warna status konsisten, layout layak di berbagai ukuran layar.
-- [ ] Uji alur mitra (registrasi → profil → dosen → submission → project → logbook) dan dosen (login → submission → keputusan → project → selesai), termasuk offline/retry/reconnect.
-- [ ] Pastikan token/data sensitif tidak masuk log; jalankan lint, typecheck, dan build Android/iOS sesuai target.
-
-Submission, project/logbook, dan chat dapat mulai diintegrasikan. Saat requirement berubah, perbarui [MOBILE.md](MOBILE.md) lalu checklist ini; centang hanya jika sudah terimplementasi di repo ini.
+- [x] Tambahkan test pure untuk session routing, role/status guards, home/profile visibility, directory filtering, date/time validation, notification pagination/fallback, dan Chat capability (10 suite / 64 test per 28 Oktober 2026).
+- [ ] Tambahkan test integrasi untuk refresh/session provider dan upload constraints setelah test runner React Native/integrasi disepakati.
+- [ ] Jalankan smoke test Android perangkat/emulator untuk setiap vertical slice. Android JS export lulus; ADB/Android SDK tidak tersedia di environment agent.
+- [x] Audit source: tidak ada token/data sensitif, raw storage path, auth input, atau OTP masuk log/UI; log `AUTH-DBG` telah dihapus.
+- [ ] Sinkronkan hasil implementasi ke vault `frontend-mobile/`; docs repo dan ticket sudah diperbarui, vault belum disentuh tanpa akses/izin terpisah.
