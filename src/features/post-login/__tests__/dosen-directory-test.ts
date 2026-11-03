@@ -1,53 +1,43 @@
 import {
-  DIRECTORY_ALL,
-  directoryFilters,
-  filterLecturers,
+  initialDirectoryState,
+  mergeDirectoryPage,
+  resetDirectoryState,
   type LecturerDirectoryItem,
 } from '@/features/post-login/model/dosen-directory';
 
 const items: LecturerDirectoryItem[] = [
-  { id: 'surya', name: 'Prof. Dr. Surya Darma', faculty: 'Fakultas Teknologi Informasi', program: 'Sistem Informasi', bio: 'Sistem informasi perusahaan.', expertise: ['Enterprise Systems', 'IT Governance'], image: null },
-  { id: 'rina', name: 'Dr. Rina Fitriana', faculty: 'Fakultas Teknologi Informasi', program: 'Teknik Komputer', bio: 'IoT dan jaringan sensor.', expertise: ['IoT', 'Wireless Sensors'], image: null },
-  { id: 'fauzan', name: 'Ahmad Fauzan, M.Kom', faculty: 'Fakultas Teknologi Informasi', program: 'Informatika', bio: 'Rekayasa perangkat lunak.', expertise: ['Software Engineering'], image: null },
+  { id: 'surya', name: 'Prof. Dr. Surya Darma', faculty: 'FTI', program: 'SI', bio: '', expertise: [], image: null },
+  { id: 'rina', name: 'Dr. Rina Fitriana', faculty: 'FTI', program: 'TK', bio: '', expertise: [], image: null },
 ];
 
-describe('filterLecturers', () => {
-  test('kueri nama cocok tanpa memperhatikan besar-kecil huruf', () => {
-    const shown = filterLecturers(items, 'rina', DIRECTORY_ALL);
+describe('live directory pagination model', () => {
+  test('merges successful sources and leaves a failed source retryable at its exact page', () => {
+    const state = resetDirectoryState(initialDirectoryState, 'iot');
+    const next = mergeDirectoryPage(state, state.requestId, [
+      { source: 'name', items, page: 1, totalPages: 1 },
+    ], ['expertise']);
 
-    expect(shown.map((item) => item.id)).toEqual(['rina']);
+    expect(next.items).toEqual(items);
+    expect(next.sources).toEqual({
+      name: { page: 1, hasMore: false },
+      expertise: { page: 0, hasMore: true, error: true },
+    });
   });
 
-  test('kueri kepakaran ikut menyaring', () => {
-    const shown = filterLecturers(items, 'iot', DIRECTORY_ALL);
+  test('successful retry clears source error and advances only that source', () => {
+    const state = resetDirectoryState(initialDirectoryState, 'iot');
+    const failed = mergeDirectoryPage(state, state.requestId, [], ['expertise']);
+    const retried = mergeDirectoryPage(failed, state.requestId, [
+      { source: 'expertise', items: items.slice(1), page: 1, totalPages: 2 },
+    ]);
 
-    expect(shown.map((item) => item.id)).toEqual(['rina']);
+    expect(retried.sources.expertise).toEqual({ page: 1, hasMore: true });
   });
 
-  test('filter kepakaran membatasi daftar tanpa kueri', () => {
-    const shown = filterLecturers(items, '', 'IoT');
-
-    expect(shown.map((item) => item.id)).toEqual(['rina']);
-  });
-
-  test('kueri dan filter bekerja bersamaan', () => {
-    expect(filterLecturers(items, 'surya', 'IoT')).toEqual([]);
-    expect(filterLecturers(items, 'surya', DIRECTORY_ALL).map((item) => item.id)).toEqual(['surya']);
-  });
-
-  test('tanpa kueri dan filter semua, seluruh dosen tampil', () => {
-    expect(filterLecturers(items, '', DIRECTORY_ALL)).toHaveLength(3);
-  });
-});
-
-describe('directoryFilters', () => {
-  test('dimulai dengan opsi Semua Bidang lalu gabungan unik fakultas dan kepakaran', () => {
-    const filters = directoryFilters(items);
-
-    expect(filters[0]).toBe(DIRECTORY_ALL);
-    expect(filters).toContain('Fakultas Teknologi Informasi');
-    expect(filters).toContain('IoT');
-    expect(new Set(filters).size).toBe(filters.length);
-    expect(filters).toHaveLength(1 + 1 + 5);
+  test('ignores stale responses and empty query enables only list', () => {
+    const old = resetDirectoryState(initialDirectoryState, 'lama');
+    const current = resetDirectoryState(old, 'baru');
+    expect(mergeDirectoryPage(current, old.requestId, [{ source: 'name', items, page: 1, totalPages: 1 }])).toBe(current);
+    expect(resetDirectoryState(current, '  ').sources).toEqual({ list: { page: 0, hasMore: true } });
   });
 });

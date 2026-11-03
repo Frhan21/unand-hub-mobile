@@ -28,11 +28,15 @@ Attachment profil memakai `POST /profile/attachments` multipart `file` + `docume
 
 ## Pencarian dosen — ready-for-mobile; verifikasi runtime diperlukan
 
-Gunakan `GET /users` dengan `role=dosen`, `name`, `expertise`, UUID exact-match `faculty_id`, UUID exact-match `study_program_id`, `page`, dan `per_page`; default 20 dan maksimum 100. Respons list berada di `data.users` + `data.meta`. Detail memakai `dosen_profile` atau `GET /users/:id`; gunakan `image_url`, bukan `avatar`. Batalkan request lama saat query berubah, reset page, dan jangan tampilkan email/telepon privat.
+Gunakan `GET /users` dengan `role=dosen`, `name`, `expertise`, UUID exact-match `faculty_id`, UUID exact-match `study_program_id`, `page`, dan `per_page`; default 20 dan maksimum 100. Respons list berada di `data.users` + `data.meta`. Detail memakai `dosen_profile` atau `GET /users/:id`; gunakan `image_url`, bukan `avatar`. Batalkan request lama saat query berubah, reset page, dan jangan tampilkan email/telepon privat. Direktori live memakai `per_page=10`, pencarian nama+kepakaran, pagination virtual, stale-response guard, serta filter Fakultas/Program Studi berbasis UUID. Kontrak runtime list direktori dan master akademik sudah diverifikasi; detail dosen dan smoke Android masih pending.
 
 ## Master akademik — ready-for-mobile; verifikasi runtime diperlukan
 
-`GET /academic/faculties?search=&page=1&per_page=20` dan `GET /academic/prodi?search=&page=1&per_page=20` bersifat publik. `/academic/prodi` tidak menerima `faculty_id`. Array berada pada `data.faculties` atau `data.study_programs` dan pagination pada `data.meta`. ID master dipakai sebagai nilai `faculty_id`/`study_program_id` pada `/users`.
+`GET /academic/faculties?search=&page=1&per_page=20` dan `GET /academic/prodi?search=&page=1&per_page=20` bersifat publik. `/academic/prodi` tidak menerima `faculty_id`. Array berada pada `data.faculties` atau `data.study_programs` dan pagination pada `data.meta`. ID master dipakai sebagai nilai `faculty_id`/`study_program_id` pada `/users`. Filter akademik telah memakai pemilih independen yang searchable, debounced, virtual, dan lazy-loaded `per_page=10`; apply/reset memakai draft terpisah. Runtime contract verification dan smoke Android belum dilakukan.
+
+## Berita — service-only; UI tetap mock
+
+Service public `GET /posts` dan `GET /posts/:id` mengikuti query `search`, `page`, `per_page` serta DTO `cover_url` dan safe author. Unit test batas HTTP sudah tersedia, tetapi berita tetap data mock dan di luar scope live mobile v1 sampai keputusan produk berubah.
 
 ## Submission — baseline list/detail blocked
 

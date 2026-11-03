@@ -14,40 +14,57 @@ export interface LecturerDirectoryItem {
   image?: string | null;
 }
 
-export const DIRECTORY_ALL = 'Semua Bidang';
+export type DirectorySource = 'list' | 'name' | 'expertise';
+export type DirectorySourceState = { page: number; hasMore: boolean; error?: boolean };
+export type DirectoryState = {
+  query: string;
+  requestId: number;
+  items: LecturerDirectoryItem[];
+  sources: Partial<Record<DirectorySource, DirectorySourceState>>;
+};
+export type DirectoryPage = {
+  source: DirectorySource;
+  items: LecturerDirectoryItem[];
+  page: number;
+  totalPages: number;
+};
 
-/** Gabungkan kueri bebas dan filter bidang menjadi satu penyaringan. */
-export function filterLecturers(
-  items: LecturerDirectoryItem[],
-  query: string,
-  filter: string,
-): LecturerDirectoryItem[] {
-  const normalized = query.trim().toLowerCase();
+export const initialDirectoryState: DirectoryState = {
+  query: '',
+  requestId: 0,
+  items: [],
+  sources: { list: { page: 0, hasMore: true } },
+};
 
-  return items.filter((item) => {
-    if (filter !== DIRECTORY_ALL) {
-      const inScope =
-        item.faculty.toLowerCase().includes(filter.toLowerCase()) ||
-        item.expertise.some((skill) => skill.toLowerCase().includes(filter.toLowerCase()));
-      if (!inScope) return false;
-    }
-
-    if (!normalized) return true;
-    const haystack = `${item.name} ${item.program} ${item.expertise.join(' ')}`.toLowerCase();
-    return haystack.includes(normalized);
-  });
+export function resetDirectoryState(state: DirectoryState, query: string): DirectoryState {
+  const normalized = query.trim();
+  return {
+    query: normalized,
+    requestId: state.requestId + 1,
+    items: [],
+    sources: normalized
+      ? { name: { page: 0, hasMore: true }, expertise: { page: 0, hasMore: true } }
+      : { list: { page: 0, hasMore: true } },
+  };
 }
 
-/** Opsi filter dihitung dari data — semua bidang dulu, lalu nilai unik. */
-export function directoryFilters(items: LecturerDirectoryItem[]): string[] {
-  const values = new Set<string>();
+export function mergeDirectoryPage(
+  state: DirectoryState,
+  requestId: number,
+  pages: DirectoryPage[],
+  failed: DirectorySource[] = [],
+): DirectoryState {
+  if (requestId !== state.requestId) return state;
 
-  for (const item of items) {
-    values.add(item.faculty);
-    for (const skill of item.expertise) {
-      values.add(skill);
-    }
+  const byId = new Map(state.items.map((item) => [item.id, item]));
+  const sources = { ...state.sources };
+  for (const result of pages) {
+    for (const item of result.items) byId.set(item.id, item);
+    sources[result.source] = { page: result.page, hasMore: result.page < result.totalPages };
   }
-
-  return [DIRECTORY_ALL, ...values];
+  for (const source of failed) {
+    const current = sources[source];
+    if (current) sources[source] = { ...current, error: true };
+  }
+  return { ...state, items: [...byId.values()], sources };
 }

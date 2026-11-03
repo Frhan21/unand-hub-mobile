@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { AppBar } from '@/components/ui/app-bar';
 import { AppText } from '@/components/ui/app-text';
 import { Avatar } from '@/components/ui/blocks';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { SafeAreaContainer } from '@/components/ui/safe-area-container';
 import { ScreenScroll } from '@/components/ui/screen';
 import { useAuthSession } from '@/features/auth/session/auth-session';
 import { MockTag } from '@/features/post-login/components/mock-tag';
+import { navigateBackFromLecturerDetail } from '@/features/post-login/model/lecturer-detail-navigation';
 import { WorkEmpty } from '@/features/post-login/components/work-states';
 import { WorkHeader } from '@/features/post-login/components/work-header';
 import { lecturers } from '@/mocks/data';
@@ -17,17 +19,19 @@ export default function DosenDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { role } = useAuthSession();
   const lecturer = lecturers.find((item) => item.id === id);
+  const handleBack = () => navigateBackFromLecturerDetail(router);
 
   if (!lecturer) {
     return (
       <SafeAreaContainer>
+        <AppBar title="Detail Dosen" onBack={handleBack} />
         <ScreenScroll contentClassName="px-5">
           <WorkEmpty
             title="Dosen tidak ditemukan"
             description="Profil mungkin sudah tidak tersedia."
             icon="account-alert-outline"
             actionLabel="Kembali"
-            onAction={() => router.back()}
+            onAction={handleBack}
           />
         </ScreenScroll>
       </SafeAreaContainer>
@@ -35,9 +39,10 @@ export default function DosenDetailScreen() {
   }
 
   return (
-    <SafeAreaContainer edges={['bottom']}>
+    <SafeAreaContainer>
+      <AppBar title="Detail Dosen" onBack={handleBack} />
       <ScreenScroll contentClassName="pb-10">
-        <WorkHeader title={lecturer.name} subtitle={`${lecturer.faculty} · ${lecturer.program}`} role={role}>
+        <WorkHeader title={lecturer.name} subtitle={`${lecturer.faculty} · ${lecturer.program}`} role={role} insetTop={false}>
           <View className="flex-row items-center gap-4">
             <View className="rounded-full border-2 border-white/40">
               <Avatar uri={lecturer.image ?? undefined} label={lecturer.name} size={72} />

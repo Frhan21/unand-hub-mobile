@@ -31,9 +31,14 @@ Checklist ini melacak kode dalam repo, bukan kesiapan backend. Slicing mock tida
 
 - [ ] Verifikasi lalu implementasikan profile completeness dan partial update; `phone_number` read-only pada profile update.
 - [ ] Verifikasi lalu implementasikan attachment `photo`/`sk`/`siup`, maksimal lima, tanpa `file_path` atau legacy profile photo.
-- [ ] Verifikasi lalu implementasikan direktori/detail dosen dengan `faculty_id` dan `study_program_id` UUID.
-- [ ] Muat master fakultas/prodi; jangan kirim `faculty_id` ke `/academic/prodi`.
-- [ ] Batalkan request pencarian stale dan jangan tampilkan data privat dosen.
+- [ ] Verifikasi runtime direktori/detail dosen; direktori sudah live memakai `faculty_id` dan `study_program_id` UUID, tetapi detail/runtime smoke masih pending.
+- [x] Muat master fakultas/prodi secara searchable dan lazy `per_page=10`; tidak mengirim `faculty_id` ke `/academic/prodi`.
+- [x] Abaikan respons pencarian stale dan jangan tampilkan data privat dosen pada direktori.
+- [x] Siapkan service/type Users dan Academic beserta unit test query, auth, detail, error, dan pagination; integrasi layar serta runtime verification tetap pending.
+
+## 2a. Berita — service-only
+
+- [x] Selaraskan service/type public Post dengan query pagination/search dan DTO backend; UI berita tetap mock karena di luar scope live mobile v1.
 
 ## 3. Submission — baseline blocked
 
